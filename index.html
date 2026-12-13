@@ -99,16 +99,22 @@ body{
   -webkit-user-select:none; user-select:none;
 }
 
-.hdr > img{
+.hdr-body > img{
   display:block; margin:0 auto 8px; width:auto;
   max-width:min(100%,290px); max-height:138px; object-fit:contain;
   border-radius:26px; box-shadow:var(--sh-2), inset 0 0 0 3px #fff;
 }
 .hdr-t{ position:relative; }
 .hdr-t::after{
-  content:'\2726'; position:absolute; right:-1px; bottom:-7px;
+  content:'\2726'; position:absolute; left:-1px; bottom:-7px;
   font-size:11px; color:var(--accent); opacity:.75; letter-spacing:.28em;
 }
+
+/* 头部：左上角竖排 App 图标 + 中间横幅/标题 + 右侧设置 */
+.hdr-layout{
+  display:flex; align-items:flex-start; gap:8px; text-align:center;
+}
+.hdr-body{ flex:1; min-width:0; }
 .hdr h1{
   font-size:23px; font-weight:800; letter-spacing:-.02em; line-height:1.2;
   display:flex; align-items:center; justify-content:center; gap:8px; white-space:nowrap;
@@ -122,7 +128,10 @@ body{
   width:auto; height:34px; border-radius:12px; flex-shrink:0; display:block;
   box-shadow:var(--sh-1);
 }
-.hdr-r{ position:absolute; right:0; top:50%; transform:translateY(-50%); display:flex; gap:6px; }
+.hdr-r{
+  position:static; transform:none; flex-shrink:0;
+  display:flex; gap:6px; margin-top:26px;
+}
 .hdr-r button{
   width:38px; height:38px; display:flex; align-items:center; justify-content:center;
   border-radius:50%; border:2px dashed var(--hairline); background:var(--surface);
@@ -132,6 +141,23 @@ body{
 }
 .hdr-r button:active{ transform:scale(.88); background:var(--accent-soft); }
 .hdr-r button:focus-visible{ outline:2.5px solid var(--accent); outline-offset:2px; }
+
+/* ---- 左上角竖排三个 App 快捷入口（自上而下） ---- */
+.hdr-apps{
+  display:flex; flex-direction:column; gap:6px; flex-shrink:0;
+  position:relative; z-index:2;
+}
+.app-btn{
+  width:38px; height:38px; padding:0; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  border:1.5px solid rgba(255,255,255,.92); border-radius:32%;
+  background:var(--surface); cursor:pointer; touch-action:manipulation;
+  box-shadow:var(--sh-1);
+  transition:transform var(--t-1) var(--ease-out), box-shadow var(--t-1) var(--ease-out);
+}
+.app-btn:active{ transform:scale(.88); }
+.app-btn:focus-visible{ outline:2.5px solid var(--accent); outline-offset:2px; }
+.app-btn img{ width:100%; height:100%; object-fit:cover; display:block; }
 
 /* ---- 标签 ---- */
 .tabs{
@@ -502,10 +528,19 @@ textarea.code-input{ min-height:64px; resize:vertical; line-height:1.45; }
 
 
 <div class="hdr">
-  <span class="ver" title="版本号，用于确认是否已更新">v1.3</span>
-  <img src="header.png" alt="" onerror="this.style.display='none'">
-  <div class="hdr-t">
-    <h1><img src="bear1.png" alt=""><span>熊熊驿站</span><img src="bear2.png" alt=""></h1>
+  <span class="ver" title="版本号，用于确认是否已更新">v1.5</span>
+  <div class="hdr-layout">
+    <div class="hdr-apps">
+      <button class="app-btn" onclick="openApp(['cainiaonong://','cainiao://'],'https://www.cainiao.com/')" aria-label="打开菜鸟"><img src="icon-cn.png" alt="菜鸟"></button>
+      <button class="app-btn" onclick="openApp('pinduoduo://','https://mobile.yangkeduo.com/')" aria-label="打开拼多多"><img src="icon-pdd.png" alt="拼多多"></button>
+      <button class="app-btn" onclick="openApp('taobao://','https://m.taobao.com/')" aria-label="打开淘宝"><img src="icon-tb.png" alt="淘宝"></button>
+    </div>
+    <div class="hdr-body">
+      <img src="header.png" alt="" onerror="this.style.display='none'">
+      <div class="hdr-t">
+        <h1><img src="bear1.png" alt=""><span>熊熊驿站</span><img src="bear2.png" alt=""></h1>
+      </div>
+    </div>
     <div class="hdr-r">
       <button onclick="openSettings()" aria-label="设置">⚙️</button>
     </div>
@@ -630,6 +665,34 @@ function renderStaTabs(){
   document.getElementById('staTabs').innerHTML=tabs.map(s=>`<button class="tab${curTab===s?' on':''}" onclick="setStTab(${esc(JSON.stringify(s))})">${esc(s)}</button>`).join('');
 }
 function setStTab(t){curTab=t;renderCards();}
+
+/* 打开外部 App：
+   ① 依次尝试自定义 scheme（菜鸟给了两个候选，兼容新旧版本）
+   ② 若页面始终没离开（App 未装 / scheme 失效），回退到对应网页版
+   用隐藏 <a> 触发，失败时不会把当前页带去错误页 */
+function openApp(schemes,webUrl){
+  if(typeof schemes==='string')schemes=[schemes];
+  if(!schemes||!schemes.length)return;
+  let done=false, i=0;
+  const onVis=function(){ if(document.hidden){ done=true; } };
+  document.addEventListener('visibilitychange',onVis);
+  const next=function(){
+    if(done||document.hidden){ document.removeEventListener('visibilitychange',onVis); return; }
+    if(i>=schemes.length){
+      document.removeEventListener('visibilitychange',onVis);
+      if(webUrl&&!document.hidden) location.href=webUrl;
+      return;
+    }
+    try{
+      const a=document.createElement('a');
+      a.href=schemes[i++];
+      a.style.cssText='position:absolute;left:-9999px;top:-9999px';
+      document.body.appendChild(a); a.click(); a.remove();
+    }catch(e){ i++; }
+    setTimeout(next,900);
+  };
+  next();
+}
 
 /* 切换取件码 / 寄件码页面（dock 高亮同步；寄件页隐藏驿站标签） */
 function setPage(p){
