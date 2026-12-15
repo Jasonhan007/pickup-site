@@ -160,12 +160,16 @@ body{
   display:flex; align-items:center; justify-content:center;
   border:1px solid rgba(255,255,255,.85); border-radius:30%;
   background:var(--surface); cursor:pointer; touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
   box-shadow:0 2px 8px rgba(80,50,35,.12);
   transition:transform var(--t-1) var(--ease-out), box-shadow var(--t-1) var(--ease-out);
 }
 .app-btn:active{ transform:scale(.9); }
 .app-btn:focus-visible{ outline:2.5px solid var(--accent); outline-offset:2px; }
-.app-btn img{ width:100%; height:100%; object-fit:cover; display:block; }
+.app-btn img{ width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; -webkit-user-drag:none; user-select:none; -webkit-user-select:none; }
+@media (hover:hover){
+  .app-btn:hover{ box-shadow:0 4px 14px rgba(80,50,35,.18); }
+}
 
 /* ---- 标签 ---- */
 .tabs{
@@ -515,12 +519,12 @@ textarea::-webkit-resizer{ display:none; }
 
 
 <div class="hdr">
-  <span class="ver" title="版本号，用于确认是否已更新">v1.7</span>
+  <span class="ver" title="版本号，用于确认是否已更新">v1.8</span>
   <div class="hdr-layout">
     <div class="hdr-apps">
-      <button class="app-btn" onclick="openApp(['cainiaonong://','cainiao://'],'https://www.cainiao.com/')" aria-label="打开菜鸟"><img src="icon-cn.png" alt="菜鸟"></button>
-      <button class="app-btn" onclick="openApp('pinduoduo://','https://mobile.yangkeduo.com/')" aria-label="打开拼多多"><img src="icon-pdd.png" alt="拼多多"></button>
-      <button class="app-btn" onclick="openApp('taobao://','https://m.taobao.com/')" aria-label="打开淘宝"><img src="icon-tb.png" alt="淘宝"></button>
+      <button type="button" class="app-btn" onclick="openApp('cainiao')" aria-label="打开菜鸟" title="打开菜鸟 App"><img src="icon-cn.png" alt="菜鸟" draggable="false"></button>
+      <button type="button" class="app-btn" onclick="openApp('pdd')" aria-label="打开拼多多" title="打开拼多多 App"><img src="icon-pdd.png" alt="拼多多" draggable="false"></button>
+      <button type="button" class="app-btn" onclick="openApp('taobao')" aria-label="打开淘宝" title="打开淘宝 App"><img src="icon-tb.png" alt="淘宝" draggable="false"></button>
     </div>
     <div class="hdr-body">
       <img src="header.png" alt="" onerror="this.style.display='none'">
@@ -658,7 +662,10 @@ function saveSends(){ localStorage.setItem('puSends',JSON.stringify(sends)); }
   try{ localStorage.setItem('puStasInit','1'); }catch(e){}
 })();
 
-function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800);}
+function toast(m,ms){
+  document.querySelectorAll('.toast').forEach(n=>n.remove());
+  const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),ms||1800);
+}
 function save(){localStorage.setItem('puItems',JSON.stringify(items));}
 function saveStas(){localStorage.setItem('puStas',JSON.stringify(stations));}
 
@@ -681,32 +688,97 @@ function renderStaTabs(){
 }
 function setStTab(t){curTab=t;renderCards();}
 
-/* 打开外部 App：
-   ① 依次尝试自定义 scheme（菜鸟给了两个候选，兼容新旧版本）
-   ② 若页面始终没离开（App 未装 / scheme 失效），回退到对应网页版
-   用隐藏 <a> 触发，失败时不会把当前页带去错误页 */
-function openApp(schemes,webUrl){
-  if(typeof schemes==='string')schemes=[schemes];
-  if(!schemes||!schemes.length)return;
-  let done=false, i=0;
-  const onVis=function(){ if(document.hidden){ done=true; } };
-  document.addEventListener('visibilitychange',onVis);
-  const next=function(){
-    if(done||document.hidden){ document.removeEventListener('visibilitychange',onVis); return; }
-    if(i>=schemes.length){
-      document.removeEventListener('visibilitychange',onVis);
-      if(webUrl&&!document.hidden) location.href=webUrl;
-      return;
-    }
-    try{
-      const a=document.createElement('a');
-      a.href=schemes[i++];
-      a.style.cssText='position:absolute;left:-9999px;top:-9999px';
-      document.body.appendChild(a); a.click(); a.remove();
-    }catch(e){ i++; }
-    setTimeout(next,900);
+/* 打开外部 App（左上角三个快捷图标）：
+   - 桌面浏览器不唤起 App，直接在新标签页打开网页版（被拦截时才在当前页打开）；
+   - 微信 / QQ / 微博 / 支付宝等内置浏览器会拦截自定义 scheme，直接打开网页版；
+   - 手机浏览器先尝试 App scheme，1.5 秒内页面没有被切到后台（未安装或未响应）则回退网页版；
+   - 同一个 App 连点只触发一次；在等待期间点另一个 App，会取消上一个未完成的尝试，避免两个定时器互相抢跳转；
+   - 页面切到后台（visibilitychange / pagehide）即视为唤起成功，不再回退。 */
+const APP_LINKS={
+  cainiao:{name:'菜鸟',scheme:'cainiao://',web:'https://www.cainiao.com/'},
+  pdd:{name:'拼多多',scheme:'pinduoduo://',web:'https://mobile.yangkeduo.com/'},
+  taobao:{name:'淘宝',scheme:'taobao://',web:'https://m.taobao.com/'}
+};
+const APP_JUMP_DELAY=1500;
+const APP_INAPP_RE=/MicroMessenger|QQ\/|Weibo|DingTalk|AliApp|AlipayClient|baiduboxapp|aweme|BytedanceWebview|NewsArticle|xhsdiscover|XiaoHongShu/i;
+
+/* 用隐藏 <a> 触发 scheme，失败时页面仍留在原地，由定时器兜底 */
+function launchAppScheme(scheme){
+  const a=document.createElement('a');
+  a.href=scheme;
+  a.style.cssText='position:absolute;left:-9999px;top:-9999px';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+function openAppWeb(url){ location.href=url; }
+
+let appJump=null;
+function openApp(key){
+  const info=APP_LINKS[key];
+  if(!info)return;
+  const ua=navigator.userAgent||'';
+  const touch=navigator.maxTouchPoints||0;
+  const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&touch>1);
+  const isMobile=isIOS||/Android|Mobile|HarmonyOS|OpenHarmony|Windows Phone/i.test(ua);
+
+  if(!isMobile){
+    let w=null;
+    try{ w=window.open(info.web,'_blank'); if(w) w.opener=null; }catch(e){}
+    if(!w)openAppWeb(info.web);
+    return;
+  }
+  if(APP_INAPP_RE.test(ua)){
+    openAppWeb(info.web);
+    return;
+  }
+
+  if(appJump && appJump.key===key)return;
+  if(appJump)appJump.cancel();
+
+  let finished=false, timer=0;
+  const removeListeners=function(){
+    document.removeEventListener('visibilitychange',onHide);
+    window.removeEventListener('pagehide',onPageHide);
   };
-  next();
+  const finish=function(opened){
+    if(finished)return;
+    finished=true;
+    clearTimeout(timer);
+    removeListeners();
+    if(appJump===ctrl)appJump=null;
+    if(!opened)openAppWeb(info.web);
+  };
+  const onHide=function(){
+    if(document.hidden || document.visibilityState==='hidden')finish(true);
+  };
+  /* pagehide 发生时页面未必已经 hidden，直接按“已唤起”处理 */
+  const onPageHide=function(){ finish(true); };
+  const ctrl={
+    key:key,
+    cancel:function(){
+      if(finished)return;
+      finished=true;
+      clearTimeout(timer);
+      removeListeners();
+      if(appJump===ctrl)appJump=null;
+    }
+  };
+
+  appJump=ctrl;
+  document.addEventListener('visibilitychange',onHide);
+  window.addEventListener('pagehide',onPageHide);
+  toast('正在打开'+info.name+'…',1200);
+  try{
+    launchAppScheme(info.scheme);
+  }catch(e){
+    ctrl.cancel();
+    openAppWeb(info.web);
+    return;
+  }
+  timer=setTimeout(function(){
+    finish(!!document.hidden || document.visibilityState==='hidden');
+  },APP_JUMP_DELAY);
 }
 
 /* 切换取件码 / 寄件码页面（dock 高亮同步；寄件页隐藏驿站标签） */
