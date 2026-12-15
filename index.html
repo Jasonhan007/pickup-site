@@ -14,7 +14,6 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://cdn.bootcdn.net" crossorigin>
 <link rel="preconnect" href="https://tessdata.projectnaptha.com" crossorigin>
 
@@ -528,7 +527,7 @@ textarea.code-input{ min-height:64px; resize:vertical; line-height:1.45; }
 
 
 <div class="hdr">
-  <span class="ver" title="版本号，用于确认是否已更新">v1.5</span>
+  <span class="ver" title="版本号，用于确认是否已更新">v1.6</span>
   <div class="hdr-layout">
     <div class="hdr-apps">
       <button class="app-btn" onclick="openApp(['cainiaonong://','cainiao://'],'https://www.cainiao.com/')" aria-label="打开菜鸟"><img src="icon-cn.png" alt="菜鸟"></button>
@@ -618,15 +617,25 @@ textarea.code-input{ min-height:64px; resize:vertical; line-height:1.45; }
 const CR={极兔:'#FF8C00',圆通:'#4169E1',中通:'#DC143C',韵达:'#8B4513',申通:'#DAA520',顺丰:'#2F4F4F',京东:'#DC143C',邮政EMS:'#228B22',德邦:'#4169E1',其他:'#BC8F8F'};
 const COURIERS=['极兔','圆通','中通','韵达','申通','顺丰','京东','邮政EMS','德邦','其他'];
 
-let items=JSON.parse(localStorage.getItem('puItems')||'[]');
+/* 读取本地数据：存储损坏（非法 JSON / 非数组）时回退默认值，避免整页脚本直接崩溃。
+   旧数据格式不变，puItems / puStas / puSends 仍是 JSON 数组。 */
+function loadStore(key,fallback){
+  try{
+    const raw=localStorage.getItem(key);
+    if(raw==null)return fallback;
+    const v=JSON.parse(raw);
+    return Array.isArray(v)?v:fallback;
+  }catch(e){ return fallback; }
+}
+let items=loadStore('puItems',[]);
 /* 默认驿站：北门美食广场 / 理工大学桂轩快递站 / 1栋 / 食堂 / 沙宣 */
 const DEFAULT_STATIONS=["北门美食广场","理工大学桂轩快递站","1栋","食堂","沙宣"];
-let stations=JSON.parse(localStorage.getItem('puStas')||JSON.stringify(DEFAULT_STATIONS));
+let stations=loadStore('puStas',DEFAULT_STATIONS.slice());
 let curTab='全部',editId=null,worker=null,curC='';
 /* page：recv=取件码页 / send=寄件码页；sends=寄件码列表（本地存储 puSends） */
 let page='recv', modalMode='recv';
 let pageAnim=true;   /* 仅切页/首次渲染播放入场动画，状态变化时不重放 */
-let sends=JSON.parse(localStorage.getItem('puSends')||'[]');
+let sends=loadStore('puSends',[]);
 function saveSends(){ localStorage.setItem('puSends',JSON.stringify(sends)); }
 
 /* 默认驿站同步（单一入口，替代原先的 pruneLegacy + migrate 两段）：
@@ -634,6 +643,9 @@ function saveSends(){ localStorage.setItem('puSends',JSON.stringify(sends)); }
    2. 补齐当前 DEFAULT_STATIONS 中缺失的默认项。
    这样老用户的旧默认项能平滑迁移到新默认，用户自定义（OCR 识别）的驿站始终保留。 */
 (function syncDefaultStations(){
+  /* 只在首次打开（或从旧版升级）时迁移一次。迁移完成后打上标记，
+     之后用户在设置里主动删除的默认驿站不会在刷新时被偷偷加回来。 */
+  try{ if(localStorage.getItem('puStasInit')==='1') return; }catch(e){}
   const DEPRECATED=["1栋快递服务中心","食堂快递点","桂轩快递站","鸿欣超市","2栋快递服务中心","3栋快递服务中心","东门快递点","西门快递点","南门快递点"];
   let changed=false;
   const before=stations.length;
@@ -641,6 +653,7 @@ function saveSends(){ localStorage.setItem('puSends',JSON.stringify(sends)); }
   if(stations.length!==before) changed=true;
   DEFAULT_STATIONS.forEach(d=>{ if(d && stations.indexOf(d)<0){ stations.push(d); changed=true; } });
   if(changed) saveStas();
+  try{ localStorage.setItem('puStasInit','1'); }catch(e){}
 })();
 
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800);}
@@ -897,6 +910,8 @@ function renderCards(){
   const anim=pageAnim; pageAnim=false;
   syncClearBar();
   if(page==='send'){ renderSendCards(anim); return; }
+  /* 当前标签对应的驿站被清空/删除后回落到「全部」，避免停在空白列表 */
+  if(curTab!=='全部' && !items.some(i=>i.station===curTab)) curTab='全部';
   let f=items;
   if(curTab!=='全部') f=f.filter(i=>i.station===curTab);
   /* 排序：未取优先，同状态下新的在前 */
@@ -990,7 +1005,12 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 
 /* 保证 id 全局唯一：循环中同毫秒会产生重复 id，导致删除时误删多条 */
 let lastId=0;
-function newId(){ lastId=Math.max(Date.now(),lastId+1); return lastId; }
+function newId(){
+  let id=Math.max(Date.now(),lastId+1);
+  while(items.some(i=>i.id===id)||sends.some(i=>i.id===id)) id++;
+  lastId=id;
+  return id;
+}
 
 /* 快递公司词典：具体承运商优先；OCR 常见错字一并收录 */
 const CM_MAIN=[['极兔','极兔'],['极免','极兔'],['圆通','圆通'],['中通','中通'],['韵达','韵达'],['申通','申通'],['顺丰','顺丰'],['京东','京东'],['邮政EMS','邮政EMS'],['邮政','邮政EMS'],['EMS','邮政EMS'],['德邦','德邦']];
@@ -1082,6 +1102,8 @@ const ST_SUFFIX='快递服务中心|快递服务点|快递点|快递驿站|驿�
 /* 物流状态前缀：cleanCJK 会把顶部统计（如"运输中0"）与驿站名粘连成一行。
    必须从候选名头部"剥离"而非整条丢弃，否则会连带丢掉真正的驿站名 */
 const ST_STATUS_PREFIX='运输中|派件中|派送中|投递中|签收中|揽收中|已签收|已取件|已发货|已到达|已派送|已放入|已到|待取件|待收货|待付款|待评价|待发货|拼团中|打包中|已评价|已取消|待取|待收|待付';
+/* 句首引导语：如"您的快件已到…""请到…领取""您的包裹已存放至…"，提取候选驿站名时剥离 */
+const ST_LEAD='已到达|已送达|已送至|已送到|已存放至|已存放于|已放入|已放至|已存入|已到|已至|存放至|存放于|送至|送到|送达|到达|请到|请至|请前往|请移步至|移步至|前往|放置于|放至|放入|存入';
 
 /* 驿站名归一化相似度：判断是否与已有驿站重复 */
 function stationExists(name){
@@ -1127,6 +1149,11 @@ function extractStations(text){
        "运输中0财经学院1栋旁快递服务中心" → "财经学院1栋旁快递服务中心"；
        "已放入代收点" → "代收点"（随后因长度不足被丢弃） */
     name=name.replace(new RegExp('^(?:'+ST_STATUS_PREFIX+')'),'').replace(/^[\s\-—]+/,'');
+    /* 剥离句首引导语（re1 是贪婪匹配，会把"您的快件已到/请到/已存放至"等整段吞进候选）：
+       "您的快件已到东区新驿站" → "东区新驿站"；"请到西区快递服务中心" → "西区快递服务中心"。
+       剥离后不足 4 个字的（如"到达驿站"→"驿站"）保留原样，交给长度校验丢弃。 */
+    const mmLead=name.match(new RegExp('^.*(?:'+ST_LEAD+')'));
+    if(mmLead && name.length-mmLead[0].length>=4) name=name.slice(mmLead[0].length);
     if(name.length<4||name.length>22)return;
     if(!/[\u4e00-\u9fa5]/.test(name))return;
     if(/^[\d\s\-—.,，]+$/.test(name))return;
@@ -1252,7 +1279,7 @@ function isNoise(c,ctx,allowShort){
 const CODE_KEY='取件号码|取件编号|取件凭证|取件码|取件号|取货号码|取货编号|取货凭证|取货密码|取货码|取货号|提货号码|提货编号|提货凭证|提货码|提货号|自提码|入库码|上架码|包裹码|快递码|凭证券|验证码|提取码|存放位置|货号';
 
 /* 负向上下文：如果 token 所在处包含这些关键词，说明它是订单号/手机号/地址，不是取件码 */
-const NEG_CTX='订单编号|订单号|运单号|快递单号|物流单号|单号|联系电话|电话号码|手机号|联系方式|拨打|联系站点|站点电话|联系快递员';
+const NEG_CTX='订单编号|订单号|运单号|快递单号|物流单号|单号|联系电话|电话号码|手机号|联系方式|拨打|联系站点|站点电话|联系快递员|客服热线|服务热线|热线电话|客服电话|咨询电话|咨询热线|服务电话|投诉电话';
 
 /* 关键词与码值之间允许出现的间隔。除标点/空格外，还需容忍少量汉字连接词——
    短信里"取件码是 XXX""取件码为 XXX""取件码如下：XXX"都非常常见，
@@ -1289,6 +1316,18 @@ function parseText(text){
   const phoneRe=/(?:站点|电话|联系|拨打|致电|呼叫|手机|联系方式).*?(\d{3,6})/g;
   let pm; while((pm=phoneRe.exec(glued))!==null) phoneLike.add(pm[1]);
   const negRe=new RegExp(NEG_CTX);
+  /* 负向上下文只看 token 前方紧邻的一小段：同一行后面出现"客服热线/联系电话"时，
+     不能把前面的取件码一起误杀（"取件码: 12345678 客服电话: 4001234567"）。
+     若这段里负向词之后又出现了取件码引导词，则仍按取件码处理。 */
+  const negReG=new RegExp('(?:'+NEG_CTX+')','g');
+  const keyReG=new RegExp('(?:'+CODE_KEY+')','g');
+  const lastReEnd=function(re,seg){ re.lastIndex=0; let end=-1,x; while((x=re.exec(seg))!==null){ end=x.index+x[0].length; if(!x[0].length)re.lastIndex++; } return end; };
+  const negBeforeAt=function(s,idx){
+    const seg=s.slice(Math.max(0,idx-14),idx);
+    const ne=lastReEnd(negReG,seg);
+    if(ne<0)return false;
+    return ne>lastReEnd(keyReG,seg);
+  };
 
   const lines=glued.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
   /* 取件码邻域：关键词行向前 ±2 行、并向后延续的「短行块」都算——
@@ -1360,7 +1399,7 @@ function parseText(text){
     while((m=re1.exec(cl))!==null){
       const raw=m[1];
       if(firstEnd<0) firstEnd=re1.lastIndex;
-      if(negRe.test(cl) && /\d{5,}/.test(raw)) continue;
+      if(negBeforeAt(cl,m.index) && /\d{5,}/.test(raw)) continue;
       if(push(raw,cl,true,relax,li)) keywordHit=true;
     }
     if(firstEnd>=0){
@@ -1380,30 +1419,32 @@ function parseText(text){
       const raw=m[1];
       const beforeChar=cl[m.index-1]||'', afterChar=cl[m.index+raw.length]||'';
       if(beforeChar===':'||afterChar===':')continue;
-      if(negRe.test(cl) && raw.replace(/-/g,'').length>10) continue;
+      if(negBeforeAt(cl,m.index) && raw.replace(/-/g,'').length>10) continue;
       if(!keywordHit && !relax && raw.replace(/[^0-9]/g,'').length<6) continue;
       push(raw,cl,!keywordHit,relax,li);
     }
 
     /* 策略3 也必须校验负向上下文：否则「取件码\n订单号 12345678」会把单号当码 */
     /* 策略 2b：码在关键词之前（"307-1-1009 取件码已查"），关键词邻接按高置信处理 */
-    if(!negRe.test(cl)){
-      const re2b=new RegExp(CODE_TOKEN+'[\\s\\S]{0,4}(?:'+CODE_KEY+')','g');
-      let mb;
-      while((mb=re2b.exec(cl))!==null){
-        const rawb=mb[1];
-        const bb=cl[mb.index-1]||'', ab=cl[mb.index+rawb.length]||'';
-        if(bb===':'||ab===':')continue;
-        if(!relax && rawb.replace(/[^0-9]/g,'').length<6 && rawb.indexOf('-')<0) continue;
-        if(push(rawb,cl,true,relax,li)) keywordHit=true;
-      }
+    const re2b=new RegExp(CODE_TOKEN+'[\\s\\S]{0,4}(?:'+CODE_KEY+')','g');
+    let mb;
+    while((mb=re2b.exec(cl))!==null){
+      const rawb=mb[1];
+      if(negBeforeAt(cl,mb.index))continue;
+      const bb=cl[mb.index-1]||'', ab=cl[mb.index+rawb.length]||'';
+      if(bb===':'||ab===':')continue;
+      if(!relax && rawb.replace(/[^0-9]/g,'').length<6 && rawb.indexOf('-')<0) continue;
+      if(push(rawb,cl,true,relax,li)) keywordHit=true;
     }
 
-    if(!keywordHit && !negRe.test(cl)){
+    if(!keywordHit){
       const alnum=cl.replace(/[^A-Za-z0-9]/g,'');
       if((cl.match(/\d/g)||[]).length>=3&&alnum.length<=12){
         const re3=/\b([A-Z]{0,2}\d{5,8})\b/g;
-        while((m=re3.exec(cl))!==null) push(m[1],cl,false,false,li);
+        while((m=re3.exec(cl))!==null){
+          if(negBeforeAt(cl,m.index))continue;
+          push(m[1],cl,false,false,li);
+        }
       }
     }
   }
@@ -1413,7 +1454,7 @@ function parseText(text){
   while((m4=re4.exec(fullCl))!==null){
     const raw=m4[1];
     const ctx=fullCl.slice(Math.max(0,m4.index-24),Math.min(fullCl.length,re4.lastIndex+24));
-    if(negRe.test(ctx) && /\d{5,}/.test(raw)) continue;
+    if(negBeforeAt(fullCl,m4.index) && /\d{5,}/.test(raw)) continue;
     push(raw,ctx,true);
   }
 
@@ -1697,7 +1738,9 @@ function loadTesseract(){
       };
       const s=document.createElement('script');
       s.onload=finish; s.onerror=finish;
-      setTimeout(finish,12000);
+      let timer=setTimeout(finish,12000);
+      const oldFinish=finish;
+      s.onload=s.onerror=function(){ clearTimeout(timer); oldFinish(); };
       s.src=TESS_SRC[i];
       (document.head||document.documentElement).appendChild(s);
     });
@@ -1836,8 +1879,12 @@ function ocrEngineFail(stEl){
 }
 function closeOCR(){ const el=document.getElementById('ocrLoad'); if(el)el.classList.remove('show'); isOcrRunning=false; }
 
+/* 每次识别一个递增的运行号：取消/重试后，上一轮迟到的结果（例如已开始的 recognize 返回）
+   不能再改动状态、弹结果面板或把新一轮的 isOcrRunning 提前清掉 */
+let ocrRun=0;
 async function processImage(imageFile,mode){
   if(isOcrRunning)return;
+  const run=++ocrRun;
   isOcrRunning=true;
   ocrAbort=false;
   mode=(mode==='send'||mode==='recv')?mode:page;
@@ -1851,11 +1898,14 @@ async function processImage(imageFile,mode){
   stEl.textContent='正在加载识别引擎...';
   try{
     const ok=await loadTesseract();
+    if(ocrAbort||run!==ocrRun)return;
     if(!ok){ ocrEngineFail(stEl); return; }
     stEl.textContent='正在优化图片...';
     const pp=await preprocess(imageFile);
+    if(ocrAbort||run!==ocrRun)return;
     stEl.textContent='图片已增强'+(pp.invert?'（深色模式反色）':'')+'...';
     await ensureWorker(stEl);
+    if(ocrAbort||run!==ocrRun)return;
     const PASSES=[['bin','11','增强'],['gray','6','标准'],['gray','11','稀疏']];
     let bestCodes=[],bestText='',bestWords=[],bestScore=-1,lastText='';
     const t0=Date.now();
@@ -1865,12 +1915,15 @@ async function processImage(imageFile,mode){
       if(key==='gray') imgBlob=pp.gray; else imgBlob=await pp.binFn();
       if(!imgBlob) continue;
       if(pi>0 && Date.now()-t0>22000) break;
-      if(ocrAbort) break;
+      if(ocrAbort||run!==ocrRun) break;
       ocrPhase='识别中·'+PASSES[pi][2];
       stEl.textContent=ocrPhase+'...';
       try{ await worker.setParameters({tessedit_char_whitelist:'',tessedit_pageseg_mode:PASSES[pi][1]}); }catch(e){}
+      if(ocrAbort||run!==ocrRun) break;
+      if(!worker) break;
       let ret;
       try{ ret=await worker.recognize(imgBlob,{},{blocks:true,text:true}); }catch(e){ continue; }
+      if(ocrAbort||run!==ocrRun) return;
       const data=ret&&ret.data;
       const text=(data&&data.text)||'';
       const conf=(data&&typeof data.confidence==='number')?data.confidence:0;
@@ -1885,13 +1938,16 @@ async function processImage(imageFile,mode){
         if(mode==='send' || hasLetter(found[0].code) || pi>=1) break;
       }
     }
+    if(ocrAbort||run!==ocrRun)return;
     if(bestCodes.length){
       const refined=await refineCode(bestCodes[0].code,bestWords,pp.canvas);
+      if(ocrAbort||run!==ocrRun)return;
       if(refined&&refined!==bestCodes[0].code) bestCodes[0].code=refined;
     }
+    if(ocrAbort||run!==ocrRun)return;
     showOcrResults(bestCodes,bestText||lastText,mode);
   }catch(err){
-    if(ocrAbort){ ocrAbort=false; return; }
+    if(ocrAbort||run!==ocrRun){ return; }
     stEl.textContent='';
     const box=document.createElement('div');
     box.style.textAlign='center';
@@ -1905,8 +1961,7 @@ async function processImage(imageFile,mode){
     box.appendChild(msg); box.appendChild(rb);
     stEl.appendChild(box);
   }finally{
-    isOcrRunning=false;
-    ocrAbort=false;
+    if(run===ocrRun){ isOcrRunning=false; ocrAbort=false; }
   }
 }
 
@@ -1914,7 +1969,12 @@ function showSheet(html){
   const old=document.getElementById('mso'); if(old)old.remove();
   const ov=document.createElement('div');
   ov.className='mo show'; ov.id='mso'; ov.innerHTML=html;
-  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
+  ov.addEventListener('click',e=>{
+    if(e.target!==ov)return;
+    /* 新驿站确认面板被点遮罩关闭时也要走 closeStationDialog，否则识别结果会被静默丢弃 */
+    if(ov.id==='mso'&&typeof pendingDone==='function') closeStationDialog();
+    else ov.remove();
+  });
   document.body.appendChild(ov);
 }
 
@@ -2050,39 +2110,62 @@ function toggleRaw(btn){
   btn.textContent=show?'隐藏识别原文':'查看识别原文';
 }
 
+function hasSameRecv(code,cr,st){
+  code=String(code==null?'':code); cr=cr||''; st=st||'';
+  return items.some(i=>!i.pickedUp && String(i.code)===code && (i.courier||'')===cr && (i.station||'')===st);
+}
 function qAdd(code,cr,st){
+  if(hasSameRecv(code,cr,st)){ toast('已在待取列表中'); return; }
   items.unshift({id:newId(),ts:Date.now(),code,courier:cr||'',station:st||'',time:new Date().toLocaleString('zh-CN'),pickedUp:false});
   save();renderCards();toast('已添加 '+code);
 }
 
+function hasSameSend(code,place){
+  code=String(code==null?'':code); place=place||'';
+  return sends.some(i=>!i.pickedUp && String(i.code)===code && (i.place||'')===place);
+}
 function qAddSend(code,place){
+  if(hasSameSend(code,place)){ toast('该寄件码已在待寄列表中'); return; }
   sends.unshift({id:newId(),ts:Date.now(),code:String(code||''),place:String(place||''),time:new Date().toLocaleString('zh-CN'),pickedUp:false});
   saveSends(); renderCards(); toast('已添加寄件码 '+(code||''));
 }
 function qAddSendAll(list){
   if(!list||!list.length)return;
+  let added=0;
   for(let i=list.length-1;i>=0;i--){
     const c=list[i];
+    if(!c||hasSameSend(c.c,c.p))continue;
     sends.unshift({id:newId(),ts:Date.now(),code:String(c.c||''),place:String(c.p||''),time:new Date().toLocaleString('zh-CN'),pickedUp:false});
+    added++;
   }
   saveSends(); renderCards();
   const ov=document.getElementById('mso'); if(ov)ov.remove();
-  toast('已添加 '+list.length+' 个寄件码');
+  toast(added?('已添加 '+added+' 个寄件码'):'这些寄件码都已在待寄列表中');
 }
 
 function qAddAll(list){
   if(!list||!list.length)return;
+  let added=0;
   for(let i=list.length-1;i>=0;i--){
     const c=list[i];
+    if(!c||hasSameRecv(c.c,c.r,c.s))continue;
     items.unshift({id:newId(),ts:Date.now(),code:c.c,courier:c.r||'',station:c.s||'',time:new Date().toLocaleString('zh-CN'),pickedUp:false});
+    added++;
   }
   save();renderCards();
   const ov=document.getElementById('mso'); if(ov)ov.remove();
-  toast('已添加 '+list.length+' 个取件码');
+  toast(added?('已添加 '+added+' 个取件码'):'这些取件码都已在待取列表中');
 }
 
 function cancelOCR(){
   ocrAbort=true;
+  const run=ocrRun;
+  if(run===ocrRun){ ocrRun++; isOcrRunning=false; }
+  /* 终止正在跑识别的工作线程，取消才真正生效；下次识别会重建 */
+  try{
+    const w=worker; worker=null; workerReady=null;
+    if(w&&w.terminate)try{ const p=w.terminate(); if(p&&p.catch)p.catch(function(){}); }catch(e){}
+  }catch(e){}
   document.getElementById('ocrLoad').classList.remove('show');
   toast('已取消');
 }
@@ -2094,8 +2177,9 @@ function openSettings(){
 function closeSettings(){document.getElementById('setMo').classList.remove('show');}
 function saveSettings(){
   const stText=document.getElementById('iStas').value.trim();
-  stations=stText.split('\n').map(s=>s.trim()).filter(Boolean);
+  stations=[...new Set(stText.split('\n').map(s=>s.trim()).filter(Boolean))];
   saveStas();
+  try{ localStorage.setItem('puStasInit','1'); }catch(e){}
   /* 当前标签指向已删除的驿站时回落到「全部」，否则列表会一直空 */
   if(curTab!=='全部' && stations.indexOf(curTab)<0) curTab='全部';
   closeSettings();toast('已保存');
@@ -2118,14 +2202,37 @@ function importData(){
     return;
   }catch(e){toast('格式错误');}
 }
+/* 导入数据清洗：缺 id/重复 id 的旧数据、非对象条目、空取件码都会被修正或丢弃，
+   避免导入后删除/标记全部失效，或把非法内容写进页面 */
+function cleanList(list,isSend){
+  const out=[],ids=new Set(); let dropped=0;
+  (Array.isArray(list)?list:[]).forEach(function(raw){
+    if(!raw||typeof raw!=='object'){ dropped++; return; }
+    const code=String(raw.code==null?'':raw.code).trim();
+    if(!code){ dropped++; return; }
+    let id=Number(raw.id);
+    if(!isFinite(id)||id<=0||Math.floor(id)!==id||ids.has(id)) id=newId();
+    ids.add(id);
+    const o={id:id,ts:Number(raw.ts)||Date.now(),code:code,time:String(raw.time||''),pickedUp:!!raw.pickedUp,pickedUpTime:raw.pickedUpTime||null};
+    if(isSend){ o.place=String(raw.place||''); }
+    else{ o.courier=String(raw.courier||''); o.station=String(raw.station||''); }
+    out.push(o);
+  });
+  return {out:out,dropped:dropped};
+}
 function doImport(data){
   try{
-    items=Array.isArray(data.items)?data.items:[];
+    const imported=cleanList(data.items,false);
+    items=imported.out;
     save();
-    if(Array.isArray(data.sends)){ sends=data.sends; saveSends(); }
-    if(data.stations&&Array.isArray(data.stations)){ stations=data.stations; saveStas(); }
+    if(Array.isArray(data.sends)){ sends=cleanList(data.sends,true).out; saveSends(); }
+    if(data.stations&&Array.isArray(data.stations)){
+      stations=[...new Set(data.stations.filter(s=>typeof s==='string').map(s=>s.trim()).filter(Boolean))];
+      saveStas();
+      try{ localStorage.setItem('puStasInit','1'); }catch(e){}
+    }
     if(curTab!=='全部' && stations.indexOf(curTab)<0) curTab='全部';
-    renderCards();closeSettings();toast('导入成功！共'+items.length+'条');
+    renderCards();closeSettings();toast('导入成功！共'+items.length+'条'+(imported.dropped?('，已忽略 '+imported.dropped+' 条无效数据'):''));
   }catch(e){toast('格式错误');}
 }
 
@@ -2162,8 +2269,9 @@ renderCards();
   });
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'){
+      const ov=document.getElementById('mso');
       closeConfirm();closeModal();closeSettings();
-      const ov=document.getElementById('mso'); if(ov)ov.remove();
+      if(ov){ if(typeof pendingDone==='function') closeStationDialog(); else ov.remove(); }
     }
   });
 })();
