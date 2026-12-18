@@ -197,6 +197,7 @@ body{
 }
 .tabs::-webkit-scrollbar{ display:none; }
 .tab{
+  display:inline-flex; align-items:center; gap:5px;
   padding:8px 16px; border-radius:var(--r-full); border:1px solid var(--glass-brd);
   background:linear-gradient(180deg,var(--glass-2),var(--glass)); font-size:13.5px; font-weight:600; cursor:pointer; white-space:nowrap;
   color:var(--tx-2); font-family:inherit; letter-spacing:-.01em; touch-action:manipulation;
@@ -211,7 +212,7 @@ body{
 }
 
 /* ---- 一键清除已取 ---- */
-.clr-row{ display:flex; justify-content:flex-end; padding:0 var(--s4) 8px; }
+.clr-row{ display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:8px; padding:0 var(--s4) 8px; }
 .clr-btn{
   display:inline-flex; align-items:center; gap:6px;
   border:1px solid var(--glass-brd);
@@ -262,7 +263,7 @@ body{
 }
 .cd-code:active{ opacity:.5; transform:scale(.985); }
 .cd-code.picked{ color:var(--tx-4); text-decoration:line-through; text-decoration-thickness:1.5px; font-weight:500; }
-.cd-ft{ display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-top:10px; position:relative; z-index:1; }
+.cd-ft{ display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; row-gap:8px; gap:8px; margin-top:10px; position:relative; z-index:1; }
 .cd-ft button{
   background:var(--sunken); border:none; font-size:13px; color:var(--tx-2); cursor:pointer;
   padding:8px 15px; border-radius:var(--r-full); font-weight:600; font-family:inherit;
@@ -558,6 +559,75 @@ textarea::-webkit-resizer{ display:none; }
 .set-ta:focus{ border-color:var(--accent); background:var(--surface); box-shadow:0 0 0 3px var(--accent-ring); }
 .set-ta.mono{ font-size:12.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
 
+/* ---- v2.0：标签待取角标 / 代取信息 / 分区折叠 / 卡片备注 ---- */
+.tab-n{
+  display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px;
+  padding:0 5px; border-radius:var(--r-full); background:var(--accent-soft); color:var(--accent-ink);
+  font-size:11px; font-weight:700; line-height:1; letter-spacing:0; font-variant-numeric:tabular-nums;
+}
+.tab.on .tab-n{ background:rgba(255,255,255,.26); color:#fff; }
+.clr-btn.info{ color:var(--accent-ink); }
+.clr-btn.info:active{ background:var(--accent-soft); color:var(--accent-ink); border-color:var(--glass-brd); }
+.cd-ft .share{
+  display:inline-flex; align-items:center; gap:4px; margin-right:auto;
+  color:var(--accent-ink); background:var(--accent-soft);
+}
+.cd-ft .share .ico{ opacity:.85; }
+.cd-note{
+  display:flex; align-items:flex-start; gap:5px; margin-top:8px; font-size:12.5px; line-height:1.5;
+  color:var(--tx-2); word-break:break-word; white-space:pre-wrap;
+}
+.cd-note .ico{ margin-top:2px; opacity:.6; flex-shrink:0; }
+.sec-hd{
+  display:flex; align-items:center; gap:6px; width:100%; padding:8px 4px 9px; margin:0 0 4px;
+  background:none; border:none; color:var(--tx-2); font-family:inherit; font-size:12.5px;
+  font-weight:700; letter-spacing:.01em; text-align:left;
+}
+.sec-hd.static{ padding-top:2px; }
+.sec-hd .sec-n{ font-weight:600; color:var(--tx-3); font-variant-numeric:tabular-nums; }
+.sec-hd .sec-line{ flex:1; height:1px; background:var(--hairline); margin-left:4px; }
+.sec-toggle{
+  cursor:pointer; touch-action:manipulation; min-height:36px; border-radius:12px;
+  transition:background var(--t-1) var(--ease-out);
+}
+.sec-toggle:active{ background:var(--sunken); }
+.sec-toggle > .ico{ opacity:.65; transition:transform var(--t-2) var(--ease-out); }
+.sec-toggle.collapsed > .ico{ transform:rotate(-90deg); }
+
+/* ---- v2.0：本地快照 ---- */
+.snap-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+.snap-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-radius:14px; background:var(--field); }
+.snap-main{ min-width:0; flex:1; }
+.snap-t{ font-size:13px; font-weight:600; color:var(--tx-1); line-height:1.35; }
+.snap-s{ font-size:11.5px; color:var(--tx-3); margin-top:2px; line-height:1.45; font-variant-numeric:tabular-nums; }
+.snap-btn{
+  border:none; background:var(--accent-soft); color:var(--accent-ink); font-family:inherit;
+  font-size:12.5px; font-weight:700; padding:7px 13px; border-radius:var(--r-full); cursor:pointer;
+  flex-shrink:0; min-height:32px; touch-action:manipulation;
+}
+.snap-btn:active{ transform:scale(.95); }
+.snap-empty{ font-size:12.5px; color:var(--tx-3); padding:0 0 14px; line-height:1.5; }
+.set-sep{ height:1px; background:var(--hairline); margin:4px 0 16px; }
+
+/* ---- v2.0：取件小统计 ---- */
+.stats-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:12px; }
+.stat-card{ background:var(--field); border-radius:16px; padding:12px 14px; }
+.stat-num{ font-size:26px; font-weight:700; letter-spacing:-.03em; line-height:1.15; color:var(--tx-1); font-variant-numeric:tabular-nums; }
+.stat-num small{ font-size:12px; font-weight:600; color:var(--tx-3); margin-left:3px; letter-spacing:0; }
+.stat-lab{ font-size:11.5px; color:var(--tx-3); font-weight:600; margin-top:3px; }
+.stat-avg{ display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--accent-soft); border-radius:14px; padding:10px 13px; font-size:12.5px; margin-bottom:14px; }
+.stat-avg .k{ color:var(--tx-2); font-weight:600; }
+.stat-avg .v{ color:var(--accent-ink); font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.stat-sec{ font-size:12px; font-weight:600; color:var(--tx-2); margin:2px 0 9px; }
+.stat-row{ display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:12.5px; color:var(--tx-2); }
+.stat-row .nm{ width:7.2em; flex-shrink:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.stat-bar{ flex:1; height:8px; border-radius:var(--r-full); background:var(--sunken); overflow:hidden; }
+.stat-bar i{ display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--accent-2),var(--accent)); }
+.stat-val{ min-width:2.6em; text-align:right; color:var(--tx-3); font-variant-numeric:tabular-nums; white-space:nowrap; flex-shrink:0; }
+.stat-total{ font-size:11.5px; color:var(--tx-3); margin:12px 0 14px; line-height:1.5; }
+.stat-empty{ font-size:12.5px; color:var(--tx-3); margin-bottom:8px; line-height:1.5; }
+.ocr-sum{ font-size:12px; color:var(--tx-3); line-height:1.5; margin:-4px 0 10px; }
+
 @media (display-mode: standalone){
   .hdr{ padding-top:calc(var(--safe-t) + 6px); }
   .dock{ bottom:calc(var(--safe-b) + 24px); }
@@ -583,7 +653,7 @@ textarea::-webkit-resizer{ display:none; }
 
 
 <div class="hdr">
-  <span class="ver" title="版本号，用于确认是否已更新">v1.9</span>
+  <span class="ver" title="版本号，用于确认是否已更新">v2.0</span>
   <div class="hdr-layout">
     <div class="hdr-apps">
       <button type="button" class="app-btn" onclick="openApp('cainiao')" aria-label="打开菜鸟" title="打开菜鸟 App"><img src="icon-cn.png" alt="菜鸟" draggable="false"></button>
@@ -597,13 +667,14 @@ textarea::-webkit-resizer{ display:none; }
       </div>
     </div>
     <div class="hdr-r">
+      <button onclick="openStats()" aria-label="取件统计" title="取件小统计"><svg class="ico" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></button>
       <button onclick="openSettings()" aria-label="设置"><svg class="ico" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
   </div>
 </div>
 
 <div id="listV">
-  <input type="file" id="fi" accept="image/*" onchange="handleFile(event)" style="display:none">
+  <input type="file" id="fi" accept="image/*" multiple onchange="handleFile(event)" style="display:none">
   <div class="ocr-load" id="ocrLoad">
     <div class="sp"></div>
     <div class="st" id="ocrSt">加载中...</div>
@@ -611,6 +682,7 @@ textarea::-webkit-resizer{ display:none; }
   </div>
   <div class="tabs" id="staTabs"></div>
   <div class="clr-row" id="clrRow" style="display:none">
+    <button class="clr-btn info" id="sumBtn" onclick="copySummary()">复制代取信息</button>
     <button class="clr-btn" id="clrBtn" onclick="clearPicked()"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> 清除已取</button>
   </div>
   <div class="cl" id="cardList"></div>
@@ -640,6 +712,8 @@ textarea::-webkit-resizer{ display:none; }
       <input type="text" id="iPlace" placeholder="例如：财经学院6栋楼下丰巢柜">
       <div class="field-hint">识别时会自动填入快递柜名称</div>
     </div>
+    <label>备注（可选）</label>
+    <input type="text" id="iNote" maxlength="80" placeholder="例如：大件、易碎、帮谁带" autocomplete="off">
     <div class="mo-btns"><button class="bc" onclick="closeModal()">取消</button><button class="bs" onclick="saveItem()">保存</button></div>
   </div>
 </div>
@@ -654,7 +728,19 @@ textarea::-webkit-resizer{ display:none; }
     <label>导入数据</label>
     <textarea id="iImport" class="set-ta mono" rows="2" placeholder="粘贴导出的数据..."></textarea>
     <button class="set-btn solid" onclick="importData()">导入</button>
+    <div class="set-sep"></div>
+    <label>本地快照</label>
+    <div class="hint" style="margin-top:-2px">每次添加、修改、删除或导入前，自动把上一版数据保存在本机（最多 12 份），误删或误覆盖后可一键恢复。</div>
+    <div class="snap-list" id="snapList"></div>
     <div class="mo-btns"><button class="bc" onclick="closeSettings()">取消</button><button class="bs" onclick="saveSettings()">保存</button></div>
+  </div>
+</div>
+
+<div class="mo" id="statsMo">
+  <div class="mo-c">
+    <h2>取件小统计</h2>
+    <div id="statsBody"></div>
+    <div class="mo-btns"><button class="bs" onclick="closeStats()">好的</button></div>
   </div>
 </div>
 
@@ -680,7 +766,10 @@ const ICON_PATHS={
   recv:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
   cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
   clear:'<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
-  box:'<line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>'
+  box:'<line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+  share:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  chev:'<polyline points="6 9 12 15 18 9"/>',
+  note:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>'
 };
 function icon(name,size){
   const s=size||16;
@@ -706,7 +795,37 @@ let curTab='全部',editId=null,worker=null,curC='';
 let page='recv', modalMode='recv';
 let pageAnim=true;   /* 仅切页/首次渲染播放入场动画，状态变化时不重放 */
 let sends=loadStore('puSends',[]);
-function saveSends(){ localStorage.setItem('puSends',JSON.stringify(sends)); }
+
+/* ---- 自动本地快照（B2）：每次写入前，把上一版完整数据存进 puSnaps（最多 12 份） ---- */
+const SNAP_KEY='puSnaps', SNAP_MAX=12;
+const PICK_HIDE_KEY={recv:'puHidePickedRecv',send:'puHidePickedSend'};
+/* 已取 / 已寄分区默认折叠，展开后记住偏好 */
+const pickedHidden={
+  recv:(function(){ try{ return localStorage.getItem(PICK_HIDE_KEY.recv)!=='0'; }catch(e){ return true; } })(),
+  send:(function(){ try{ return localStorage.getItem(PICK_HIDE_KEY.send)!=='0'; }catch(e){ return true; } })()
+};
+let snaps=(function(){
+  try{
+    const a=JSON.parse(localStorage.getItem(SNAP_KEY)||'[]');
+    return Array.isArray(a)?a.filter(function(s){ return s&&Array.isArray(s.items)&&Array.isArray(s.stations)&&Array.isArray(s.sends); }).slice(0,SNAP_MAX):[];
+  }catch(e){ return []; }
+})();
+function readSavedArr(key){
+  try{ const v=JSON.parse(localStorage.getItem(key)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; }
+}
+/* 「上一版」从 localStorage 读取（即本次写入前的持久化状态）；与最近一份内容相同则跳过 */
+function takeSnap(reason){
+  try{
+    const prev={at:Date.now(),reason:reason||'',items:readSavedArr('puItems'),stations:readSavedArr('puStas'),sends:readSavedArr('puSends')};
+    if(!prev.items.length&&!prev.sends.length)return;
+    const last=snaps[0];
+    if(last && JSON.stringify(last.items)===JSON.stringify(prev.items) && JSON.stringify(last.stations)===JSON.stringify(prev.stations) && JSON.stringify(last.sends)===JSON.stringify(prev.sends)) return;
+    snaps.unshift(prev);
+    if(snaps.length>SNAP_MAX) snaps.length=SNAP_MAX;
+    localStorage.setItem(SNAP_KEY,JSON.stringify(snaps));
+  }catch(e){}
+}
+function saveSends(reason){ takeSnap(reason); localStorage.setItem('puSends',JSON.stringify(sends)); }
 
 /* 默认驿站同步（单一入口，替代原先的 pruneLegacy + migrate 两段）：
    1. 移除已废弃的预置项——仅当该项名下无快递数据时移除，保护已有数据；
@@ -722,7 +841,7 @@ function saveSends(){ localStorage.setItem('puSends',JSON.stringify(sends)); }
   stations=stations.filter(s=>DEPRECATED.indexOf(s)<0 || items.some(i=>i.station===s));
   if(stations.length!==before) changed=true;
   DEFAULT_STATIONS.forEach(d=>{ if(d && stations.indexOf(d)<0){ stations.push(d); changed=true; } });
-  if(changed) saveStas();
+  if(changed) saveStas('更新默认驿站');
   try{ localStorage.setItem('puStasInit','1'); }catch(e){}
 })();
 
@@ -730,8 +849,15 @@ function toast(m,ms){
   document.querySelectorAll('.toast').forEach(n=>n.remove());
   const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),ms||1800);
 }
-function save(){localStorage.setItem('puItems',JSON.stringify(items));}
-function saveStas(){localStorage.setItem('puStas',JSON.stringify(stations));}
+function save(reason){ takeSnap(reason); localStorage.setItem('puItems',JSON.stringify(items)); }
+function saveStas(reason){ takeSnap(reason); localStorage.setItem('puStas',JSON.stringify(stations)); }
+/* 多份数据一起变更（导入/恢复）时只留一份快照，再原子写入三个 key，避免出现「半新半旧」的中间快照 */
+function persistAll(reason){
+  takeSnap(reason);
+  localStorage.setItem('puItems',JSON.stringify(items));
+  localStorage.setItem('puStas',JSON.stringify(stations));
+  localStorage.setItem('puSends',JSON.stringify(sends));
+}
 
 /* 相对时间 */
 function relTime(ts){
@@ -748,7 +874,12 @@ function timeLabel(i){ return i.ts?relTime(i.ts):(i.time||''); }
 function renderStaTabs(){
   const used=new Set(items.map(i=>i.station).filter(Boolean));
   const tabs=['全部',...stations.filter(s=>used.has(s))];
-  document.getElementById('staTabs').innerHTML=tabs.map(s=>`<button class="tab${curTab===s?' on':''}" onclick="setStTab(${esc(JSON.stringify(s))})">${esc(s)}</button>`).join('');
+  const pending={}; let total=0;
+  items.forEach(function(i){ if(i.pickedUp)return; total++; if(i.station) pending[i.station]=(pending[i.station]||0)+1; });
+  document.getElementById('staTabs').innerHTML=tabs.map(function(s){
+    const n=s==='全部'?total:(pending[s]||0);
+    return `<button class="tab${curTab===s?' on':''}" onclick="setStTab(${esc(JSON.stringify(s))})"${n?` title="${n} 件待取"`:''}>${esc(s)}${n?`<span class="tab-n">${n}</span>`:''}</button>`;
+  }).join('');
 }
 function setStTab(t){curTab=t;renderCards();}
 
@@ -887,6 +1018,7 @@ function openModal(id,mode){
     g('mTitle').textContent=editId?'编辑寄件码':'添加寄件码';
     g('iCode').value=it?it.code:'';
     g('iPlace').value=it?(it.place||''):'';
+    g('iNote').value=it?(it.note||''):'';
   }else{
     renderCrpRow(); renderStPick();
     const it=editId?items.find(i=>i.id===editId):null;
@@ -895,6 +1027,7 @@ function openModal(id,mode){
     g('iCode').value=it?it.code:'';
     curC=it?(it.courier||''):'';
     g('iStation').value=it?(it.station||''):'';
+    g('iNote').value=it?(it.note||''):'';
     renderCrpRow();
   }
   g('modal').classList.add('show');
@@ -907,11 +1040,12 @@ function saveItem(){
   if(!raw)return toast(modalMode==='send'?'请输入寄件码':'请输入取件码');
   if(modalMode==='send') return saveSendItem(raw);
   const station=document.getElementById('iStation').value.trim();
+  const note=(document.getElementById('iNote').value||'').trim().slice(0,80);
 
   if(editId){
     const it=items.find(i=>i.id===editId);
-    if(it){it.code=normalizeCode(raw)||raw;it.courier=curC;it.station=station;}
-    save();closeModal();renderCards();toast('已更新');
+    if(it){it.code=normalizeCode(raw)||raw;it.courier=curC;it.station=station;it.note=note;}
+    save('编辑取件码');closeModal();renderCards();toast('已更新');
     return;
   }
 
@@ -923,9 +1057,9 @@ function saveItem(){
       /* 逆序 unshift，保证列表顺序与原文一致（新记录在前） */
       for(let i=picked.length-1;i>=0;i--){
         const p=picked[i];
-        items.unshift({id:newId(),ts:Date.now(),code:p.code,courier:curC||p.courier||'',station:station||p.station||'',time:new Date().toLocaleString('zh-CN'),pickedUp:false});
+        items.unshift({id:newId(),ts:Date.now(),code:p.code,courier:curC||p.courier||'',station:station||p.station||'',time:new Date().toLocaleString('zh-CN'),pickedUp:false,note:note});
       }
-      save();closeModal();renderCards();toast('已添加 '+picked.length+' 个取件码');
+      save('添加取件码');closeModal();renderCards();toast('已添加 '+picked.length+' 个取件码');
       return;
     }
     const single=picked.length===1?picked[0]:null;
@@ -934,9 +1068,9 @@ function saveItem(){
       id:newId(),ts:Date.now(),code:code,
       courier:curC||(single?single.courier:'')||'',
       station:station||(single?single.station:'')||'',
-      time:new Date().toLocaleString('zh-CN'),pickedUp:false
+      time:new Date().toLocaleString('zh-CN'),pickedUp:false,note:note
     });
-    save();closeModal();renderCards();toast('已添加');
+    save('添加取件码');closeModal();renderCards();toast('已添加');
   };
 
   /* 用户未手动指定驿站时，先确认识别到的新驿站是否入库 */
@@ -949,31 +1083,38 @@ function saveItem(){
 function clearPicked(){
   const n=items.filter(function(i){ return i.pickedUp; }).length;
   if(!n) return toast('没有已取快递');
-  askConfirm('将永久删除 <b>'+n+'</b> 条已取记录，无法恢复。<br>待取的快递不受影响。',function(){
+  askConfirm('将删除 <b>'+n+'</b> 条已取记录，待取的快递不受影响。<br>删除前会自动存一份本地快照，之后可在设置里恢复。',function(){
     items=items.filter(function(i){ return !i.pickedUp; });
-    save(); renderCards(); toast('已清除 '+n+' 条');
+    save('清除已取'); renderCards(); toast('已清除 '+n+' 条');
   },'清除');
 }
 
-/* 按钮只在「取件页 且有已取记录」时出现，并显示条数 */
+/* 操作栏：取件页有待取时显示「复制代取信息」，有已取时显示「清除已取」 */
 function syncClearBar(){
   const row=document.getElementById('clrRow');
   if(!row) return;
+  /* 汇总按钮的件数与复制内容保持一致：只数当前标签下的待取件 */
+  let rows=items.filter(function(i){ return !i.pickedUp; });
+  if(page==='recv' && curTab!=='全部') rows=rows.filter(function(i){ return i.station===curTab; });
+  const pending=rows.length;
   const n=items.filter(function(i){ return i.pickedUp; }).length;
-  const show=(page==='recv'&&n>0);
+  const show=(page==='recv'&&(pending>0||n>0));
   row.style.display=show?'flex':'none';
   if(!show) return;
   const btn=document.getElementById('clrBtn');
-  if(btn) btn.innerHTML=icon('clear',14)+' 清除已取 <b>'+n+'</b> 件';
+  if(btn){ btn.style.display=n>0?'inline-flex':'none'; if(n>0) btn.innerHTML=icon('clear',14)+' 清除已取 <b>'+n+'</b> 件'; }
+  const sum=document.getElementById('sumBtn');
+  if(sum){ sum.style.display=pending>0?'inline-flex':'none'; if(pending>0) sum.innerHTML=icon('share',14)+' 复制代取信息 <b>'+pending+'</b> 件'; }
 }
 
 /* 寄件码保存 */
 function saveSendItem(raw){
   const place=(document.getElementById('iPlace').value||'').trim();
+  const note=(document.getElementById('iNote').value||'').trim().slice(0,80);
   if(editId){
     const it=sends.find(i=>i.id===editId);
-    if(it){ it.code=normalizeCode(raw)||raw; it.place=place; }
-    saveSends(); closeModal(); renderCards(); toast('已更新');
+    if(it){ it.code=normalizeCode(raw)||raw; it.place=place; it.note=note; }
+    saveSends('编辑寄件码'); closeModal(); renderCards(); toast('已更新');
     return;
   }
   const single=parseSend(raw)[0]||null;
@@ -982,16 +1123,17 @@ function saveSendItem(raw){
     code:single?single.code:(normalizeCode(raw)||raw),
     place:place||(single?single.place:''),
     time:new Date().toLocaleString('zh-CN'),
-    pickedUp:false
+    pickedUp:false, note:note
   });
-  saveSends(); closeModal(); renderCards(); toast('已添加寄件码');
+  saveSends('添加寄件码'); closeModal(); renderCards(); toast('已添加寄件码');
 }
 
 function togglePicked(id){
   const it=items.find(i=>i.id===id);if(!it)return;
   it.pickedUp=!it.pickedUp;
   it.pickedUpTime=it.pickedUp?new Date().toLocaleString('zh-CN'):null;
-  save();renderCards();toast(it.pickedUp?'已标记取件':'已取消');
+  it.pickedUpTs=it.pickedUp?Date.now():null;
+  save(it.pickedUp?'标记已取':'取消已取');renderCards();toast(it.pickedUp?'已标记取件':'已取消');
 }
 
 /* ---- 自定义确认弹窗：替代原生 confirm（在 iframe / 内置浏览器中会被静默禁用） ---- */
@@ -1010,7 +1152,7 @@ function deleteItem(id){
   const it=items.find(i=>i.id===id);
   if(!it)return;
   askConfirm('确定删除取件码 <b>'+esc(it.code)+'</b> 吗？此操作不可撤销。',function(){
-    items=items.filter(i=>i.id!==id);save();renderCards();toast('已删除');
+    items=items.filter(i=>i.id!==id);save('删除取件码');renderCards();toast('已删除');
   },'删除');
 }
 /* 剪贴板统一入口：clipboard API 可能整体不存在（非安全上下文 / 旧 iOS），
@@ -1044,6 +1186,28 @@ function copyCode(c){
   }).catch(function(){ toast('复制失败，请长按选中'); });
 }
 
+/* ---- v2.0：卡片渲染辅助 ---- */
+function noteHtml(note){
+  note=String(note==null?'':note).trim();
+  if(!note)return '';
+  return '<div class="cd-note">'+icon('note',13)+'<span>'+esc(note)+'</span></div>';
+}
+function togglePickedSec(kind){
+  const k=kind==='send'?'send':'recv';
+  pickedHidden[k]=!pickedHidden[k];
+  try{ localStorage.setItem(PICK_HIDE_KEY[k],pickedHidden[k]?'1':'0'); }catch(e){}
+  renderCards();
+}
+function secHead(label,count){
+  return '<div class="sec-hd static"><span>'+label+'</span><span class="sec-n">'+count+' 件</span><span class="sec-line"></span></div>';
+}
+function pickedHead(kind,label,count){
+  const open=!pickedHidden[kind];
+  return '<button type="button" class="sec-hd sec-toggle'+(open?'':' collapsed')+'" onclick="togglePickedSec(\''+kind+'\')" aria-expanded="'+(open?'true':'false')+'">'
+    +icon('chev',14)+'<span>'+label+'</span><span class="sec-n">'+count+' 件</span><span class="sec-line"></span></button>';
+}
+
+/* 取件页：待取 / 已取分区（已取默认折叠，展开偏好记在 localStorage） */
 function renderCards(){
   const anim=pageAnim; pageAnim=false;
   syncClearBar();
@@ -1052,11 +1216,8 @@ function renderCards(){
   if(curTab!=='全部' && !items.some(i=>i.station===curTab)) curTab='全部';
   let f=items;
   if(curTab!=='全部') f=f.filter(i=>i.station===curTab);
-  /* 排序：未取优先，同状态下新的在前 */
-  f=f.slice().sort((a,b)=>{
-    if(a.pickedUp!==b.pickedUp) return a.pickedUp?1:-1;
-    return (b.ts||b.id)-(a.ts||a.id);
-  });
+  const pending=f.filter(i=>!i.pickedUp).sort((a,b)=>(b.ts||b.id)-(a.ts||a.id));
+  const picked=f.filter(i=>i.pickedUp).sort((a,b)=>(b.ts||b.id)-(a.ts||a.id));
 
   renderStaTabs();
   const el=document.getElementById('cardList');
@@ -1070,27 +1231,79 @@ function renderCards(){
     el.innerHTML=html;
     return;
   }
-  el.innerHTML=f.map((i,n)=>{
+  let idx=0;
+  const card=function(i){
+    const n=idx++;
     const color=CR[i.courier]||'#BC8F8F';
-    /* 用户可控字段（code/station/courier）一律转义；onclick 中的码值用 JSON.stringify，
+    /* 用户可控字段（code/station/courier/note）一律转义；onclick 中的码值用 JSON.stringify，
        否则含引号的码会截断内联脚本，导致复制功能失效 */
     const codeJs=JSON.stringify(String(i.code==null?'':i.code));
-    return `<div class="cd${i.pickedUp?' picked':''}" style="--corp:${color};${anim?'animation-delay:'+Math.min(n,8)*16+'ms':'animation:none'}"><div class="cd-hd"><span class="cd-corp"><span class="badge" style="--c:${color}">${esc(i.courier||'快递')}</span><span class="loc">${icon('pin',13)}<span>${esc(i.station||'未指定驿站')}</span></span></span><span class="cd-sta">${timeLabel(i)}</span></div><div class="cd-code${i.pickedUp?' picked':''}" onclick="copyCode(${esc(codeJs)})">${esc(i.code)}</div><div class="cd-ft">${i.pickedUp?`<button class="btn-pk" onclick="event.stopPropagation();togglePicked(${i.id})">取消已取</button>`:`<button class="btn-pk" onclick="event.stopPropagation();togglePicked(${i.id})">已取</button>`}<button onclick="event.stopPropagation();openModal(${i.id})">编辑</button><button class="del" onclick="event.stopPropagation();deleteItem(${i.id})">删除</button></div></div>`;
-  }).join('');
+    const share=i.pickedUp?'':'<button class="share" title="复制代取信息" onclick="event.stopPropagation();copyPickupInfo('+i.id+')">'+icon('share',13)+'代取信息</button>';
+    return `<div class="cd${i.pickedUp?' picked':''}" style="--corp:${color};${anim?'animation-delay:'+Math.min(n,8)*16+'ms':'animation:none'}"><div class="cd-hd"><span class="cd-corp"><span class="badge" style="--c:${color}">${esc(i.courier||'快递')}</span><span class="loc">${icon('pin',13)}<span>${esc(i.station||'未指定驿站')}</span></span></span><span class="cd-sta">${timeLabel(i)}</span></div><div class="cd-code${i.pickedUp?' picked':''}" onclick="copyCode(${esc(codeJs)})">${esc(i.code)}</div>${noteHtml(i.note)}<div class="cd-ft">${share}${i.pickedUp?`<button class="btn-pk" onclick="event.stopPropagation();togglePicked(${i.id})">取消已取</button>`:`<button class="btn-pk" onclick="event.stopPropagation();togglePicked(${i.id})">已取</button>`}<button onclick="event.stopPropagation();openModal(${i.id})">编辑</button><button class="del" onclick="event.stopPropagation();deleteItem(${i.id})">删除</button></div></div>`;
+  };
+  let html='';
+  if(pending.length) html+=secHead('待取',pending.length)+pending.map(card).join('');
+  if(picked.length){
+    html+=pickedHead('recv','已取',picked.length);
+    if(!pickedHidden.recv) html+=picked.map(card).join('');
+  }
+  el.innerHTML=html;
 }
 
-/* 寄件码列表（快递柜 + 寄件码） */
-function renderSendCards(anim){
-  const f=sends.slice().sort(function(a,b){
-    if(a.pickedUp!==b.pickedUp) return a.pickedUp?1:-1;
+/* ---- A4：代取信息复制（单件卡片 / 当前标签下的待取汇总） ---- */
+function pickupShareText(it){
+  const lines=['【代取信息】'];
+  lines.push('驿站：'+(it.station||'未指定驿站'));
+  lines.push('快递：'+(it.courier||'未指定快递'));
+  lines.push('取件码：'+it.code);
+  if(it.note && String(it.note).trim()) lines.push('备注：'+String(it.note).trim());
+  return lines.join('\n');
+}
+function copyPickupInfo(id){
+  const it=items.find(i=>i.id===id);
+  if(!it)return;
+  copyText(pickupShareText(it)).then(function(){ toast('代取信息已复制'); }).catch(function(){ toast('复制失败，请长按选中'); });
+}
+function copySummary(){
+  let list=items.filter(i=>!i.pickedUp);
+  if(curTab!=='全部') list=list.filter(i=>i.station===curTab);
+  if(!list.length) return toast('没有待取的快递');
+  /* 按驿站列表顺序分组，组内新的在前 */
+  const order=stations.slice();
+  list=list.slice().sort(function(a,b){
+    const ia=order.indexOf(a.station), ib=order.indexOf(b.station);
+    const oa=ia<0?9999:ia, ob=ib<0?9999:ib;
+    if(oa!==ob) return oa-ob;
     return (b.ts||b.id)-(a.ts||a.id);
   });
+  const groups=[], map={};
+  list.forEach(function(i){
+    const k=i.station||'未指定驿站';
+    if(!map[k]){ map[k]={name:k,list:[]}; groups.push(map[k]); }
+    map[k].list.push(i);
+  });
+  let text=(curTab==='全部'?('【熊熊驿站】待取快递 '+list.length+' 件'):('【熊熊驿站】'+curTab+' 待取 '+list.length+' 件'))+'\n';
+  groups.forEach(function(g){
+    text+='\n'+g.name+'（'+g.list.length+' 件）\n';
+    g.list.forEach(function(i,n){
+      text+=(n+1)+'. '+i.code+(i.courier?('（'+i.courier+'）'):'')+(i.note&&String(i.note).trim()?(' · '+String(i.note).trim()):'')+'\n';
+    });
+  });
+  copyText(text.trim()).then(function(){ toast('已复制 '+list.length+' 件代取信息'); }).catch(function(){ toast('复制失败，请长按选中'); });
+}
+
+/* 寄件码列表（快递柜 + 寄件码）：待寄 / 已寄（折叠）分区 */
+function renderSendCards(anim){
+  const pending=sends.filter(i=>!i.pickedUp).sort(function(a,b){ return (b.ts||b.id)-(a.ts||a.id); });
+  const picked=sends.filter(i=>i.pickedUp).sort(function(a,b){ return (b.ts||b.id)-(a.ts||a.id); });
   const el=document.getElementById('cardList');
-  if(!f.length){
+  if(!sends.length){
     el.innerHTML='<div class="empty"><div class="empty-ring">'+icon('send',38)+'</div><div class="empty-t">还没有寄件码</div><div class="empty-s">寄件时点下方相机识别，<br>寄件码与快递柜名称会自动填入</div></div>';
     return;
   }
-  el.innerHTML=f.map(function(i,n){
+  let idx=0;
+  const card=function(i){
+    const n=idx++;
     const codeJs=JSON.stringify(String(i.code==null?'':i.code));
     const delay=anim?'animation-delay:'+Math.min(n,8)*16+'ms':'animation:none';
     return '<div class="cd'+(i.pickedUp?' picked':'')+'" style="--corp:var(--accent);'+delay+'">'
@@ -1098,6 +1311,7 @@ function renderSendCards(anim){
       +'<span class="loc">'+icon('pin',13)+'<span>'+esc(i.place||'未指定快递柜')+'</span></span></span>'
       +'<span class="cd-sta">'+timeLabel(i)+'</span></div>'
       +'<div class="cd-code'+(i.pickedUp?' picked':'')+'" onclick="copyCode('+codeJs+')">'+esc(i.code)+'</div>'
+      +noteHtml(i.note)
       +'<div class="cd-ft">'
       +(i.pickedUp
         ? '<button class="btn-pk" onclick="event.stopPropagation();toggleSent('+i.id+')">取消已寄</button>'
@@ -1105,17 +1319,26 @@ function renderSendCards(anim){
       +'<button onclick="event.stopPropagation();openModal('+i.id+',\'send\')">编辑</button>'
       +'<button class="del" onclick="event.stopPropagation();deleteSend('+i.id+')">删除</button>'
       +'</div></div>';
-  }).join('');
+  };
+  let html='';
+  if(pending.length) html+=secHead('待寄',pending.length)+pending.map(card).join('');
+  if(picked.length){
+    html+=pickedHead('send','已寄',picked.length);
+    if(!pickedHidden.send) html+=picked.map(card).join('');
+  }
+  el.innerHTML=html;
 }
 function toggleSent(id){
   const it=sends.find(i=>i.id===id); if(!it)return;
   it.pickedUp=!it.pickedUp;
-  saveSends(); renderCards(); toast(it.pickedUp?'已标记寄出':'已取消');
+  it.pickedUpTime=it.pickedUp?new Date().toLocaleString('zh-CN'):null;
+  it.pickedUpTs=it.pickedUp?Date.now():null;
+  saveSends(it.pickedUp?'标记已寄':'取消已寄'); renderCards(); toast(it.pickedUp?'已标记寄出':'已取消');
 }
 function deleteSend(id){
   const it=sends.find(i=>i.id===id); if(!it)return;
   askConfirm('确定删除寄件码 <b>'+esc(it.code)+'</b> 吗？此操作不可撤销。',function(){
-    sends=sends.filter(i=>i.id!==id); saveSends(); renderCards(); toast('已删除');
+    sends=sends.filter(i=>i.id!==id); saveSends('删除寄件码'); renderCards(); toast('已删除');
   },'删除');
 }
 
@@ -1279,7 +1502,7 @@ function addStation(name){
   if(stationExists(name))return false;
   stations.push(name);
   stations=[...new Set(stations)];
-  saveStas();
+  saveStas('添加驿站');
   return true;
 }
 
@@ -1771,7 +1994,13 @@ async function preprocess(file){
   finally{ if(url){ try{URL.revokeObjectURL(url);}catch(e){} } }
 }
 
-async function handleFile(e){ const f=e.target.files[0]; if(f) await processImage(f,page); e.target.value=''; }
+async function handleFile(e){
+  /* C1：支持一次选择多张图片，按当前页面模式批量识别（只取图片，忽略其它类型） */
+  const files=Array.from(e.target.files||[]).filter(function(f){ return f && (!f.type || /^image\//i.test(f.type)); });
+  e.target.value='';
+  if(!files.length)return;
+  await processImages(files,page);
+}
 
 let ocrPhase='识别中';
 let workerReady=null, isOcrRunning=false;
@@ -2016,8 +2245,8 @@ function passGood(codes){
   return /[-\u2014\u2013]/.test(c) && c.replace(/[-\u2014\u2013]/g,'').length>=5;
 }
 
-/* 主流程：灰度标准版面 → 二值增强 → 稀疏版面；命中即可信结果就收工 */
-let lastOcrFile=null, lastOcrMode='recv', ocrAbort=false;
+/* 主流程：灰度标准版面 → 二值增强 → 稀疏版面；命中即可信结果就收工（每张图单独择优） */
+let lastOcrFiles=[], lastOcrMode='recv', ocrAbort=false;
 
 /* 引擎脚本加载失败时的可操作提示（不静默） */
 function ocrEngineFail(stEl){
@@ -2031,7 +2260,7 @@ function ocrEngineFail(stEl){
   btn.className='ocr-cancel';
   btn.textContent='重试加载';
   btn.style.marginTop='14px';
-  btn.onclick=function(){ tessLoadP=null; if(lastOcrFile) processImage(lastOcrFile,lastOcrMode); else closeOCR(); };
+  btn.onclick=function(){ tessLoadP=null; if(lastOcrFiles.length) processImages(lastOcrFiles,lastOcrMode); else closeOCR(); };
   wrap.appendChild(t); wrap.appendChild(btn);
   stEl.appendChild(wrap);
 }
@@ -2040,17 +2269,18 @@ function closeOCR(){ const el=document.getElementById('ocrLoad'); if(el)el.class
 /* 每次识别一个递增的运行号：取消/重试后，上一轮迟到的结果（例如已开始的 recognize 返回）
    不能再改动状态、弹结果面板或把新一轮的 isOcrRunning 提前清掉 */
 let ocrRun=0;
-async function processImage(imageFile,mode){
-  if(isOcrRunning)return;
+
+/* 批量识别入口：引擎只加载/预热一次，逐张识别后合并结果；取消/失败都不会写入任何数据 */
+async function processImages(files, mode){
+  files=(files||[]).filter(Boolean);
+  if(!files.length||isOcrRunning)return;
   const run=++ocrRun;
   isOcrRunning=true;
   ocrAbort=false;
   mode=(mode==='send'||mode==='recv')?mode:page;
-  lastOcrFile=imageFile;
+  lastOcrFiles=files.slice();
   lastOcrMode=mode;
-  const parse=(mode==='send')?parseSend:parseText;
-  const scorer=(mode==='send')?codeScoreSend:codeScore;
-  const isGood=(mode==='send')?passGoodSend:passGood;
+  const total=files.length;
   var loadEl=document.getElementById('ocrLoad'), stEl=document.getElementById('ocrSt');
   loadEl.classList.add('show');
   stEl.textContent='正在加载识别引擎...';
@@ -2058,52 +2288,54 @@ async function processImage(imageFile,mode){
     const ok=await loadTesseract();
     if(ocrAbort||run!==ocrRun)return;
     if(!ok){ ocrEngineFail(stEl); return; }
-    stEl.textContent='正在优化图片...';
-    const pp=await preprocess(imageFile);
-    if(ocrAbort||run!==ocrRun)return;
-    stEl.textContent='图片已增强'+(pp.invert?'（深色模式反色）':'')+'...';
+    stEl.textContent='正在准备识别引擎...';
     await ensureWorker(stEl);
     if(ocrAbort||run!==ocrRun)return;
-    const PASSES=[['bin','11','增强'],['gray','6','标准'],['gray','11','稀疏']];
-    let bestCodes=[],bestText='',bestWords=[],bestScore=-1,lastText='';
-    const t0=Date.now();
-    for(let pi=0;pi<PASSES.length;pi++){
-      const key=PASSES[pi][0];
-      let imgBlob=null;
-      if(key==='gray') imgBlob=pp.gray; else imgBlob=await pp.binFn();
-      if(!imgBlob) continue;
-      if(pi>0 && Date.now()-t0>22000) break;
-      if(ocrAbort||run!==ocrRun) break;
-      ocrPhase='识别中·'+PASSES[pi][2];
-      stEl.textContent=ocrPhase+'...';
-      try{ await worker.setParameters({tessedit_char_whitelist:'',tessedit_pageseg_mode:PASSES[pi][1]}); }catch(e){}
-      if(ocrAbort||run!==ocrRun) break;
-      if(!worker) break;
-      let ret;
-      try{ ret=await worker.recognize(imgBlob,{},{blocks:true,text:true}); }catch(e){ continue; }
-      if(ocrAbort||run!==ocrRun) return;
-      const data=ret&&ret.data;
-      const text=(data&&data.text)||'';
-      const conf=(data&&typeof data.confidence==='number')?data.confidence:0;
-      lastText=text;
-      const found=parse(text);
-      const sc=scorer(found,conf);
-      if(sc>bestScore){ bestScore=sc; bestCodes=found; bestText=text; bestWords=ocrWords(data); }
-      /* 早停收紧：只有「带连字符」且**已含字母**才立即收工。
-         若结果是纯数字码，中文引擎很可能刚吞掉首字母（A→及）——再跑一版（最多2版）
-         找回字母的机会更大，找不到再交给 refineCode 兜底。 */
-      if(isGood(found)){
-        if(mode==='send' || hasLetter(found[0].code) || pi>=1) break;
-      }
-    }
-    if(ocrAbort||run!==ocrRun)return;
-    if(bestCodes.length){
-      const refined=await refineCode(bestCodes[0].code,bestWords,pp.canvas);
+    const results=[];
+    for(let fi=0;fi<total;fi++){
       if(ocrAbort||run!==ocrRun)return;
-      if(refined&&refined!==bestCodes[0].code) bestCodes[0].code=refined;
+      const prefix=total>1?('第 '+(fi+1)+'/'+total+' 张 · '):'';
+      stEl.textContent=prefix+'正在优化图片...';
+      let pp=null;
+      try{ pp=await preprocess(files[fi]); }
+      catch(e){ results.push({codes:[],text:'',error:String(e&&e.message?e.message:e)}); continue; }
+      if(ocrAbort||run!==ocrRun)return;
+      stEl.textContent=prefix+'图片已增强'+(pp.invert?'（深色模式反色）':'')+'...';
+      /* 单张出错只标记该张失败，不影响其余图片继续识别 */
+      let r=null;
+      try{ r=await recognizePrepared(pp,mode,prefix,run); }
+      catch(e){
+        if(ocrAbort||run!==ocrRun)return;
+        results.push({codes:[],text:'',error:String(e&&e.message?e.message:e)});
+        continue;
+      }
+      if(!r||ocrAbort||run!==ocrRun)return;
+      results.push(r);
     }
     if(ocrAbort||run!==ocrRun)return;
-    showOcrResults(bestCodes,bestText||lastText,mode);
+
+    /* 汇总多张图片：同码合并（空字段互补，冲突的驿站/快递不合并），统计重复与失败张数 */
+    const merged=[],duplicates={n:0};
+    let failed=0,empty=0,okCount=0;
+    results.forEach(function(r){
+      if(r.error){ failed++; return; }
+      okCount++;
+      const list=r.codes||[];
+      if(!list.length) empty++;
+      list.forEach(function(c){ mergeOcrCode(merged,c,mode,duplicates); });
+    });
+
+    let raw='';
+    if(total===1){
+      raw=results[0]&&!results[0].error?(results[0].text||''):'';
+    }else{
+      raw=results.map(function(r,i){
+        const body=r.error?('（识别出错：'+r.error+'）'):(r.text||'');
+        return '── 第 '+(i+1)+' 张'+(r.error?'（出错）':'')+' ──\n'+body;
+      }).join('\n\n');
+    }
+    const meta={total:total,okCount:okCount,duplicates:duplicates.n,failed:failed,empty:empty};
+    showOcrResults(merged,raw,mode,meta);
   }catch(err){
     if(ocrAbort||run!==ocrRun){ return; }
     stEl.textContent='';
@@ -2115,12 +2347,89 @@ async function processImage(imageFile,mode){
     msg.lastChild.textContent=String(err&&err.message?err.message:err);
     const rb=document.createElement('button');
     rb.className='ocr-cancel'; rb.style.marginTop='14px'; rb.textContent='重试';
-    rb.onclick=function(){ if(lastOcrFile) processImage(lastOcrFile,lastOcrMode); };
+    rb.onclick=function(){ if(lastOcrFiles.length) processImages(lastOcrFiles,lastOcrMode); };
     box.appendChild(msg); box.appendChild(rb);
     stEl.appendChild(box);
   }finally{
     if(run===ocrRun){ isOcrRunning=false; ocrAbort=false; }
   }
+}
+
+/* 把一条 OCR 结果并入合并列表：同码且字段不冲突视为重复，只补空字段 */
+function mergeOcrCode(merged,c,mode,dup){
+  const code=String(c&&c.code!=null?c.code:'').trim();
+  if(!code)return;
+  const send=mode==='send';
+  const place=send?String(c.place||''):'';
+  const courier=send?'':String(c.courier||'');
+  const station=send?'':String(c.station||'');
+  let hit=null;
+  for(let i=0;i<merged.length;i++){
+    const e=merged[i];
+    if(e.code!==code)continue;
+    if(send){
+      if(!e.place||!place||e.place===place){ hit=e; break; }
+    }else{
+      const sameCr=!e.courier||!courier||e.courier===courier;
+      const sameSt=!e.station||!station||e.station===station;
+      if(sameCr&&sameSt){ hit=e; break; }
+    }
+  }
+  if(hit){
+    dup.n++;
+    if(send){ if(!hit.place&&place)hit.place=place; }
+    else{ if(!hit.courier&&courier)hit.courier=courier; if(!hit.station&&station)hit.station=station; }
+    return;
+  }
+  merged.push(send?{code:code,place:place}:{code:code,courier:courier,station:station});
+}
+
+/* 对一张已预处理的图片跑多版面识别并择优 + 细化字母，返回 {codes,text}；取消/过期返回 null */
+async function recognizePrepared(pp,mode,prefix,run){
+  const parse=(mode==='send')?parseSend:parseText;
+  const scorer=(mode==='send')?codeScoreSend:codeScore;
+  const isGood=(mode==='send')?passGoodSend:passGood;
+  const stEl=document.getElementById('ocrSt');
+  const PASSES=[['bin','11','增强'],['gray','6','标准'],['gray','11','稀疏']];
+  let bestCodes=[],bestText='',bestWords=[],bestScore=-1,lastText='';
+  const t0=Date.now();
+  for(let pi=0;pi<PASSES.length;pi++){
+    const key=PASSES[pi][0];
+    let imgBlob=null;
+    if(key==='gray') imgBlob=pp.gray; else imgBlob=await pp.binFn();
+    if(!imgBlob) continue;
+    if(pi>0 && Date.now()-t0>22000) break;
+    if(ocrAbort||run!==ocrRun) return null;
+    ocrPhase=prefix+'识别中·'+PASSES[pi][2];
+    stEl.textContent=ocrPhase+'...';
+    try{ await worker.setParameters({tessedit_char_whitelist:'',tessedit_pageseg_mode:PASSES[pi][1]}); }catch(e){}
+    if(ocrAbort||run!==ocrRun) return null;
+    if(!worker) break;
+    let ret;
+    try{ ret=await worker.recognize(imgBlob,{},{blocks:true,text:true}); }catch(e){ continue; }
+    if(ocrAbort||run!==ocrRun) return null;
+    const data=ret&&ret.data;
+    const text=(data&&data.text)||'';
+    const conf=(data&&typeof data.confidence==='number')?data.confidence:0;
+    lastText=text;
+    const found=parse(text);
+    const sc=scorer(found,conf);
+    if(sc>bestScore){ bestScore=sc; bestCodes=found; bestText=text; bestWords=ocrWords(data); }
+    /* 早停收紧：只有「带连字符」且**已含字母**才立即收工。
+       若结果是纯数字码，中文引擎很可能刚吞掉首字母（A→及）——再跑一版（最多2版）
+       找回字母的机会更大，找不到再交给 refineCode 兜底。 */
+    if(isGood(found)){
+      if(mode==='send' || hasLetter(found[0].code) || pi>=1) break;
+    }
+  }
+  if(ocrAbort||run!==ocrRun) return null;
+  if(bestCodes.length){
+    const refined=await refineCode(bestCodes[0].code,bestWords,pp.canvas);
+    if(ocrAbort||run!==ocrRun) return null;
+    if(refined&&refined!==bestCodes[0].code) bestCodes[0].code=refined;
+  }
+  if(ocrAbort||run!==ocrRun) return null;
+  return {codes:bestCodes,text:bestText||lastText};
 }
 
 function showSheet(html){
@@ -2183,11 +2492,11 @@ function closeStationDialog(){
   if(typeof cb==='function') cb();
 }
 
-function showOcrResults(codes,raw,mode){
+function showOcrResults(codes,raw,mode,meta){
   const loadEl=document.getElementById('ocrLoad');
   if(loadEl)loadEl.classList.remove('show');
   raw=raw||'';
-  const finish=()=>renderOcrPanel(codes,raw,mode);
+  const finish=()=>renderOcrPanel(codes,raw,mode,meta);
   if(mode!=='send'&&codes.length){
     const news=collectNewStations(codes);
     if(news.length){ confirmStations(news,finish); return; }
@@ -2195,11 +2504,23 @@ function showOcrResults(codes,raw,mode){
   finish();
 }
 
-function renderOcrPanel(codes,raw,mode){
+function renderOcrPanel(codes,raw,mode,meta){
   mode=(mode==='send'||mode==='recv')?mode:page;
   const send=mode==='send';
+  meta=meta||{total:1,okCount:1,duplicates:0,failed:0,empty:0};
+  const multi=meta.total>1;
+  const unit=send?'寄件码':'取件码';
+  /* 多图识别时的合并说明（单图不显示，保持原界面不变） */
+  const metaHtml=function(){
+    if(!multi)return '';
+    let t='共 '+meta.total+' 张图片，识别成功 '+meta.okCount+' 张';
+    if(meta.failed) t+='，失败 '+meta.failed+' 张';
+    if(meta.duplicates) t+='，合并重复 '+meta.duplicates+' 条';
+    if(meta.empty) t+='，'+meta.empty+' 张未识别到'+unit;
+    return '<div class="ocr-sum">'+t+'。逐张核对后再添加，未识别出的可单独补拍或手动录入。</div>';
+  };
   if(!codes.length){
-    let h='<div class="ocr-sheet"><div class="ocr-hd"><h3>'+(send?'未识别到寄件码':'未识别到取件码')+'</h3><span class="ocr-done" onclick="document.getElementById(\'mso\').remove()">关闭</span></div>';
+    let h='<div class="ocr-sheet"><div class="ocr-hd"><h3>'+(multi?('未识别到'+unit):(send?'未识别到寄件码':'未识别到取件码'))+'</h3><span class="ocr-done" onclick="document.getElementById(\'mso\').remove()">关闭</span></div>'+metaHtml();
     h+='<div style="font-size:13.5px;color:var(--tx-3);line-height:1.55;margin-bottom:12px;letter-spacing:-.01em">'
       +(send?'建议截图保留「寄件码」与快递柜名称区域，或直接粘贴原文（识别率最高）。'
            :'建议截图时只保留取件码区域，或直接粘贴短信原文（识别率最高）。')+'</div>';
@@ -2214,7 +2535,7 @@ function renderOcrPanel(codes,raw,mode){
     return;
   }
 
-  if(codes.length===1){
+  if(codes.length===1 && !multi){
     const c=codes[0];
     openModal(null,mode);
     setTimeout(()=>{
@@ -2229,7 +2550,24 @@ function renderOcrPanel(codes,raw,mode){
     return;
   }
 
-  let h='<div class="ocr-sheet"><div class="ocr-hd"><h3>识别到 '+codes.length+' 个'+(send?'寄件码':'取件码')+'</h3><span class="ocr-done" onclick="document.getElementById(\'mso\').remove()">完成</span></div>';
+  if(codes.length===1 && multi){
+    /* 多张图片只汇出一个码：直接带识别信息进入确认弹窗，并提示合并/失败情况 */
+    const c=codes[0];
+    openModal(null,mode);
+    setTimeout(function(){
+      document.getElementById('iCode').value=c.code;
+      if(send){ document.getElementById('iPlace').value=c.place||''; }
+      else{
+        curC=c.courier||'';
+        document.getElementById('iStation').value=c.station||'';
+        renderCrpRow();
+      }
+    },60);
+    toast('已合并为 1 条（共 '+meta.total+' 张图片'+(meta.duplicates?'，合并重复 '+meta.duplicates+' 条':'')+(meta.failed?'，失败 '+meta.failed+' 张':'')+'）');
+    return;
+  }
+
+  let h='<div class="ocr-sheet"><div class="ocr-hd"><h3>识别到 '+codes.length+' 个'+unit+'</h3><span class="ocr-done" onclick="document.getElementById(\'mso\').remove()">完成</span></div>'+metaHtml();
   codes.forEach(c=>{
     const info=send?(c.place||'未识别快递柜'):([c.courier,c.station].filter(Boolean).join(' · ')||'未识别驿站');
     const args=send
@@ -2274,8 +2612,8 @@ function hasSameRecv(code,cr,st){
 }
 function qAdd(code,cr,st){
   if(hasSameRecv(code,cr,st)){ toast('已在待取列表中'); return; }
-  items.unshift({id:newId(),ts:Date.now(),code,courier:cr||'',station:st||'',time:new Date().toLocaleString('zh-CN'),pickedUp:false});
-  save();renderCards();toast('已添加 '+code);
+  items.unshift({id:newId(),ts:Date.now(),code,courier:cr||'',station:st||'',time:new Date().toLocaleString('zh-CN'),pickedUp:false,note:''});
+  save('添加取件码');renderCards();toast('已添加 '+code);
 }
 
 function hasSameSend(code,place){
@@ -2284,8 +2622,8 @@ function hasSameSend(code,place){
 }
 function qAddSend(code,place){
   if(hasSameSend(code,place)){ toast('该寄件码已在待寄列表中'); return; }
-  sends.unshift({id:newId(),ts:Date.now(),code:String(code||''),place:String(place||''),time:new Date().toLocaleString('zh-CN'),pickedUp:false});
-  saveSends(); renderCards(); toast('已添加寄件码 '+(code||''));
+  sends.unshift({id:newId(),ts:Date.now(),code:String(code||''),place:String(place||''),time:new Date().toLocaleString('zh-CN'),pickedUp:false,note:''});
+  saveSends('添加寄件码'); renderCards(); toast('已添加寄件码 '+(code||''));
 }
 function qAddSendAll(list){
   if(!list||!list.length)return;
@@ -2293,10 +2631,10 @@ function qAddSendAll(list){
   for(let i=list.length-1;i>=0;i--){
     const c=list[i];
     if(!c||hasSameSend(c.c,c.p))continue;
-    sends.unshift({id:newId(),ts:Date.now(),code:String(c.c||''),place:String(c.p||''),time:new Date().toLocaleString('zh-CN'),pickedUp:false});
+    sends.unshift({id:newId(),ts:Date.now(),code:String(c.c||''),place:String(c.p||''),time:new Date().toLocaleString('zh-CN'),pickedUp:false,note:''});
     added++;
   }
-  saveSends(); renderCards();
+  saveSends('添加寄件码'); renderCards();
   const ov=document.getElementById('mso'); if(ov)ov.remove();
   toast(added?('已添加 '+added+' 个寄件码'):'这些寄件码都已在待寄列表中');
 }
@@ -2307,10 +2645,10 @@ function qAddAll(list){
   for(let i=list.length-1;i>=0;i--){
     const c=list[i];
     if(!c||hasSameRecv(c.c,c.r,c.s))continue;
-    items.unshift({id:newId(),ts:Date.now(),code:c.c,courier:c.r||'',station:c.s||'',time:new Date().toLocaleString('zh-CN'),pickedUp:false});
+    items.unshift({id:newId(),ts:Date.now(),code:c.c,courier:c.r||'',station:c.s||'',time:new Date().toLocaleString('zh-CN'),pickedUp:false,note:''});
     added++;
   }
-  save();renderCards();
+  save('添加取件码');renderCards();
   const ov=document.getElementById('mso'); if(ov)ov.remove();
   toast(added?('已添加 '+added+' 个取件码'):'这些取件码都已在待取列表中');
 }
@@ -2330,13 +2668,14 @@ function cancelOCR(){
 
 function openSettings(){
   document.getElementById('iStas').value=stations.join('\n');
+  renderSnaps();
   document.getElementById('setMo').classList.add('show');
 }
 function closeSettings(){document.getElementById('setMo').classList.remove('show');}
 function saveSettings(){
   const stText=document.getElementById('iStas').value.trim();
   stations=[...new Set(stText.split('\n').map(s=>s.trim()).filter(Boolean))];
-  saveStas();
+  saveStas('修改驿站列表');
   try{ localStorage.setItem('puStasInit','1'); }catch(e){}
   /* 当前标签指向已删除的驿站时回落到「全部」，否则列表会一直空 */
   if(curTab!=='全部' && stations.indexOf(curTab)<0) curTab='全部';
@@ -2354,7 +2693,7 @@ function importData(){
   try{
     const data=JSON.parse(text);
     if(!data.items||!Array.isArray(data.items))return toast('格式错误');
-    askConfirm('导入会<b>覆盖</b>当前的 '+items.length+' 条记录，且无法恢复。',function(){
+    askConfirm('导入会<b>覆盖</b>当前的 '+items.length+' 条取件记录（寄件与驿站也以导入数据为准）。<br>覆盖前会自动存一份本地快照，可在设置里恢复。',function(){
       doImport(data);
     },'覆盖导入');
     return;
@@ -2371,7 +2710,9 @@ function cleanList(list,isSend){
     let id=Number(raw.id);
     if(!isFinite(id)||id<=0||Math.floor(id)!==id||ids.has(id)) id=newId();
     ids.add(id);
-    const o={id:id,ts:Number(raw.ts)||Date.now(),code:code,time:String(raw.time||''),pickedUp:!!raw.pickedUp,pickedUpTime:raw.pickedUpTime||null};
+    const pts=Number(raw.pickedUpTs);
+    const o={id:id,ts:Number(raw.ts)||Date.now(),code:code,time:String(raw.time||''),pickedUp:!!raw.pickedUp,pickedUpTime:raw.pickedUpTime||null,
+      pickedUpTs:(isFinite(pts)&&pts>0?pts:null),note:String(raw.note==null?'':raw.note).trim().slice(0,80)};
     if(isSend){ o.place=String(raw.place||''); }
     else{ o.courier=String(raw.courier||''); o.station=String(raw.station||''); }
     out.push(o);
@@ -2382,16 +2723,118 @@ function doImport(data){
   try{
     const imported=cleanList(data.items,false);
     items=imported.out;
-    save();
-    if(Array.isArray(data.sends)){ sends=cleanList(data.sends,true).out; saveSends(); }
+    if(Array.isArray(data.sends)){ sends=cleanList(data.sends,true).out; }
     if(data.stations&&Array.isArray(data.stations)){
       stations=[...new Set(data.stations.filter(s=>typeof s==='string').map(s=>s.trim()).filter(Boolean))];
-      saveStas();
       try{ localStorage.setItem('puStasInit','1'); }catch(e){}
     }
+    /* 一次写入全部数据，同时只留一份「导入前」的快照 */
+    persistAll('覆盖导入');
     if(curTab!=='全部' && stations.indexOf(curTab)<0) curTab='全部';
     renderCards();closeSettings();toast('导入成功！共'+items.length+'条'+(imported.dropped?('，已忽略 '+imported.dropped+' 条无效数据'):''));
   }catch(e){toast('格式错误');}
+}
+
+/* ---- B2：本地快照列表与一键恢复 ---- */
+function snapTime(s){
+  const t=new Date(s&&s.at?s.at:0);
+  const p=function(n){ return String(n).padStart(2,'0'); };
+  return (t.getMonth()+1)+'/'+t.getDate()+' '+p(t.getHours())+':'+p(t.getMinutes());
+}
+function renderSnaps(){
+  const box=document.getElementById('snapList'); if(!box)return;
+  if(!snaps.length){
+    box.innerHTML='<div class="snap-empty">暂无快照。添加、修改、删除或导入前的数据会自动保存在这里。</div>';
+    return;
+  }
+  box.innerHTML=snaps.map(function(s,i){
+    const label=esc(s.reason||'数据变动');
+    return '<div class="snap-row"><div class="snap-main"><div class="snap-t">'+label+' 之前</div><div class="snap-s">'+snapTime(s)
+      +' · 取件 '+((s.items&&s.items.length)||0)+' · 寄件 '+((s.sends&&s.sends.length)||0)+' · 驿站 '+((s.stations&&s.stations.length)||0)
+      +'</div></div><button class="snap-btn" onclick="restoreSnapshot('+i+')">恢复</button></div>';
+  }).join('');
+}
+function restoreSnapshot(i){
+  const s=snaps[i]; if(!s)return;
+  const label=snapTime(s);
+  const cnt=function(a){ return a&&a.length?a.length:0; };
+  askConfirm('将把数据恢复到 <b>'+label+'</b> 的状态：取件 '+cnt(s.items)+' 条、寄件 '+cnt(s.sends)+' 条、驿站 '+cnt(s.stations)+' 个。<br>恢复前会把当前数据自动存为一份快照，之后仍可再恢复回来。',function(){
+    try{
+      /* 先把「恢复前」的当前数据留为一份快照，再一次性写入目标状态（不产生半新半旧的中间快照） */
+      const cur={at:Date.now(),reason:'恢复快照之前（自动备份）',items:JSON.parse(JSON.stringify(items)),stations:stations.slice(),sends:JSON.parse(JSON.stringify(sends))};
+      if(cur.items.length||cur.sends.length){
+        const last=snaps[0];
+        const same=last && JSON.stringify(last.items)===JSON.stringify(cur.items) && JSON.stringify(last.stations)===JSON.stringify(cur.stations) && JSON.stringify(last.sends)===JSON.stringify(cur.sends);
+        if(!same){ snaps.unshift(cur); if(snaps.length>SNAP_MAX) snaps.length=SNAP_MAX; }
+      }
+      const newItems=cleanList(s.items,false).out;
+      const newSends=cleanList(s.sends||[],true).out;
+      let newStas=[...new Set((Array.isArray(s.stations)?s.stations:[]).filter(function(x){ return typeof x==='string'; }).map(function(x){ return x.trim(); }).filter(Boolean))];
+      if(!newStas.length) newStas=DEFAULT_STATIONS.slice();
+      items=newItems; sends=newSends; stations=newStas;
+      localStorage.setItem('puItems',JSON.stringify(items));
+      localStorage.setItem('puStas',JSON.stringify(stations));
+      localStorage.setItem('puSends',JSON.stringify(sends));
+      localStorage.setItem(SNAP_KEY,JSON.stringify(snaps));
+      try{ localStorage.setItem('puStasInit','1'); }catch(e){}
+      if(curTab!=='全部' && stations.indexOf(curTab)<0) curTab='全部';
+      renderCards(); renderSnaps(); toast('已恢复到 '+label+' 的数据');
+    }catch(e){ toast('恢复失败'); }
+  },'恢复');
+}
+
+/* ---- D2：取件小统计（本月已取/已寄、各驿站分布、平均取件用时） ---- */
+function pickedTs(it){
+  if(!it)return 0;
+  if(Number(it.pickedUpTs)>0) return Number(it.pickedUpTs);
+  if(it.pickedUpTime){
+    /* 旧数据只有 zh-CN 本地时间字符串（如 2026/12/18 21:53:33），尽量解析 */
+    const t=Date.parse(String(it.pickedUpTime).replace(/-/g,'/'));
+    if(isFinite(t)) return t;
+  }
+  return 0;
+}
+function fmtDuration(ms){
+  if(!(ms>0)) return '—';
+  if(ms<3600000) return Math.max(1,Math.round(ms/60000))+' 分钟';
+  if(ms<172800000) return (Math.round(ms/360000)/10)+' 小时';
+  return (Math.round(ms/8640000)/10)+' 天';
+}
+function openStats(){ renderStats(); document.getElementById('statsMo').classList.add('show'); }
+function closeStats(){ document.getElementById('statsMo').classList.remove('show'); }
+function renderStats(){
+  const body=document.getElementById('statsBody'); if(!body)return;
+  const now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  const inMonth=function(ts){ if(!ts)return false; const d=new Date(ts); return d.getFullYear()===y&&d.getMonth()===m; };
+  const recvPicked=items.filter(function(i){ return i.pickedUp; });
+  const sendPicked=sends.filter(function(i){ return i.pickedUp; });
+  const recvMonth=recvPicked.filter(function(i){ return inMonth(pickedTs(i)); });
+  const sendMonth=sendPicked.filter(function(i){ return inMonth(pickedTs(i)); });
+  const pendingRecv=items.filter(function(i){ return !i.pickedUp; }).length;
+  const pendingSend=sends.filter(function(i){ return !i.pickedUp; }).length;
+  /* 平均取件用时：只统计同时有录入时间和取件时间、且时间差合理的已取记录 */
+  const durs=[];
+  recvPicked.forEach(function(i){ const a=pickedTs(i), b=Number(i.ts)||0; if(a&&b&&a>=b) durs.push(a-b); });
+  const avg=durs.length?durs.reduce(function(s,v){ return s+v; },0)/durs.length:0;
+  /* 各驿站分布：本月已取件数 */
+  const dist={};
+  recvMonth.forEach(function(i){ const k=i.station||'未指定驿站'; dist[k]=(dist[k]||0)+1; });
+  const keys=Object.keys(dist).sort(function(a,b){ return dist[b]-dist[a] || a.localeCompare(b,'zh-CN'); });
+  const max=keys.length?dist[keys[0]]:1;
+  const card=function(n,label){ return '<div class="stat-card"><div class="stat-num">'+n+'<small>件</small></div><div class="stat-lab">'+label+'</div></div>'; };
+  let h='<div class="stats-grid">'+card(pendingRecv,'待取件')+card(recvMonth.length,'本月已取')+card(pendingSend,'待寄件')+card(sendMonth.length,'本月已寄')+'</div>';
+  h+='<div class="stat-avg"><span class="k">平均取件用时'+(durs.length?('（'+durs.length+' 条）'):'')+'</span><span class="v">'+(durs.length?fmtDuration(avg):'暂无数据')+'</span></div>';
+  h+='<div class="stat-sec">'+y+'年'+(m+1)+'月已取 · 驿站分布</div>';
+  if(keys.length){
+    h+=keys.map(function(k){
+      const n=dist[k], w=Math.max(6,Math.round(n/max*100));
+      return '<div class="stat-row"><span class="nm">'+esc(k)+'</span><span class="stat-bar"><i style="width:'+w+'%"></i></span><span class="stat-val">'+n+' 件</span></div>';
+    }).join('');
+  }else{
+    h+='<div class="stat-empty">这个月还没有已取件记录</div>';
+  }
+  h+='<div class="stat-total">累计已取 '+recvPicked.length+' 件 · 累计已寄 '+sendPicked.length+' 件。平均取件用时按有取件时间的已取记录计算。</div>';
+  body.innerHTML=h;
 }
 
 renderCards();
@@ -2422,13 +2865,14 @@ renderCards();
       if(e.target!==m||!m.id)return;
       if(m.id==='modal')closeModal();
       else if(m.id==='setMo')closeSettings();
+      else if(m.id==='statsMo')closeStats();
       else if(m.id==='confirmMo')closeConfirm();
     });
   });
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'){
       const ov=document.getElementById('mso');
-      closeConfirm();closeModal();closeSettings();
+      closeConfirm();closeModal();closeSettings();closeStats();
       if(ov){ if(typeof pendingDone==='function') closeStationDialog(); else ov.remove(); }
     }
   });
