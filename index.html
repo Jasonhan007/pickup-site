@@ -653,7 +653,7 @@ textarea::-webkit-resizer{ display:none; }
 
 
 <div class="hdr">
-  <span class="ver" title="版本号，用于确认是否已更新">v2.0</span>
+<span class="ver" title="版本号，用于确认是否已更新">v2.1</span>
   <div class="hdr-layout">
     <div class="hdr-apps">
       <button type="button" class="app-btn" onclick="openApp('cainiao')" aria-label="打开菜鸟" title="打开菜鸟 App"><img src="icon-cn.png" alt="菜鸟" draggable="false"></button>
@@ -2191,16 +2191,27 @@ function ocrWords(data){
 const digitsOf=function(s){ return String(s==null?'':s).replace(/\D/g,''); };
 const hasLetter=function(s){ return /[A-Za-z]/.test(String(s==null?'':s)); };
 
-/* 细化结果是否可信：原标题是「纯数字连字符码」，新结果数字主体一致且补回了字母 */
+/* 常见带连字符取件码的规范形态：纯数字分段，或仅开头一位字母（如 A22-3-6692）。
+   个别结果若把字母认进了数字段（如 3S）或开头多出字母（如 AZ22），不能作为可信结果早停。 */
+function isCanonicalCode(s){
+  return /^[A-Z]?\d+(?:-\d+)+$/.test(String(s==null?'':s).toUpperCase());
+}
+
+/* 细化结果是否可信：只允许把被吞掉的开头一位字母补回来。
+   例如 22-3-6692 → A22-3-6692 可信；AZ22-3S-6692 虽然数字一致，但多插了字母，必须拒绝。 */
 function refineAccept(oldCode,newCode){
   if(!oldCode||!newCode)return false;
   if(hasLetter(oldCode))return false;
-  if(!hasLetter(newCode))return false;
-  var od=digitsOf(oldCode), nd=digitsOf(newCode);
-  return !!od && od===nd;
+  var clean=function(x){ return String(x).toUpperCase().replace(/[=＝—–−~～·•_]/g,'-').replace(/-{2,}/g,'-').replace(/^-+|-+$/g,''); };
+  var o=clean(oldCode), n=clean(newCode);
+  if(!/^[A-Z]/.test(n))return false;            // 新结果只能多出开头一个大写字母
+  if(hasLetter(n.slice(1)))return false;         // 其余位置不得凭空出现字母
+  return !!digitsOf(o) && n.slice(1)===o;
 }
 
-/* 裁出码值所在的窄条，用白名单 + 单行版面重识别，补回被中文引擎吞掉的字母 */
+/* 裁出码值所在的窄条，用白名单 + 单行版面重识别，补回被中文引擎吞掉的字母。
+   左边界要留出「开头一个字母」的位置，但不能带进左侧的“取件码：”等文字，
+   否则白名单识别会把左侧残字认成多余字母（Z/S/数字）。 */
 async function refineCode(code,words,canvasEl){
   if(hasLetter(code)||!canvasEl||!words||!words.length)return code;
   var ds=digitsOf(code);
@@ -2213,18 +2224,25 @@ async function refineCode(code,words,canvasEl){
   }
   if(!hit)return code;
   var hh=Math.max(12,hit.h);
-  var padL=Math.round(hh*1.9), padR=Math.round(hh*0.5), padT=Math.round(hh*0.55), padB=Math.round(hh*0.55);
-  var x=Math.max(0,Math.round(hit.x-padL)), y=Math.max(0,Math.round(hit.y-padT));
-  var w2=Math.min(canvasEl.width-x,Math.round(hit.w+padL+padR));
-  var h2=Math.min(canvasEl.height-y,Math.round(hh+padT+padB));
-  if(w2<8||h2<8)return code;
   var old=code;
   try{
-    const crop=cropCanvas(canvasEl,x,y,w2,h2);
-    await worker.setParameters({tessedit_char_whitelist:OCR_WL,tessedit_pageseg_mode:'8'});
-    const r=await worker.recognize(crop);
-    const t=(((r&&r.data&&r.data.text)||'')).replace(/\s+/g,'');
-    if(refineAccept(old,t)) return t;
+    /* 词框已含开头字母：只留很窄的左边距；词框就是纯数字：留约一个字母宽去找回开头字母 */
+    var hasLead=hasLetter(hit.text);
+    var tries=hasLead ? [['8',0.22],['7',0.28]] : [['8',0.90],['7',0.95]];
+    for(var k=0;k<tries.length;k++){
+      if(!worker)break;
+      var psm=tries[k][0], padL=Math.round(hh*tries[k][1]), padR=Math.round(hh*0.32), padT=Math.round(hh*0.55), padB=Math.round(hh*0.55);
+      var x=Math.max(0,Math.round(hit.x-padL)), y=Math.max(0,Math.round(hit.y-padT));
+      var w2=Math.min(canvasEl.width-x,Math.round(hit.w+padL+padR));
+      var h2=Math.min(canvasEl.height-y,Math.round(hh+padT+padB));
+      if(w2<8||h2<8)continue;
+      const crop=cropCanvas(canvasEl,x,y,w2,h2);
+      await worker.setParameters({tessedit_char_whitelist:OCR_WL,tessedit_pageseg_mode:psm});
+      const r=await worker.recognize(crop);
+      const raw=(((r&&r.data&&r.data.text)||'')).replace(/\s+/g,'');
+      const t=normalizeCode(raw).toUpperCase();
+      if(refineAccept(old,t)) return t;
+    }
   }catch(e){}
   finally{ try{ await worker.setParameters({tessedit_char_whitelist:'',tessedit_pageseg_mode:'6'}); }catch(e){} }
   return old;
@@ -2236,8 +2254,9 @@ function codeScore(codes,conf){
   var c=codes[0].code||'';
   var hy=/[-\u2014\u2013]/.test(c)?1:0;
   var lt=hasLetter(c)?1:0;
+  var canon=isCanonicalCode(c)?1:0;
   var ln=c.replace(/[-\u2014\u2013]/g,'').length;
-  return hy*100000+codes.length*1000+lt*100+Math.min(ln,20)*10+Math.min(conf||0,100)/100;
+  return hy*100000+codes.length*1000+canon*200+lt*100+Math.min(ln,20)*10+Math.min(conf||0,100)/100;
 }
 function passGood(codes){
   if(!codes||!codes.length)return false;
@@ -2415,11 +2434,13 @@ async function recognizePrepared(pp,mode,prefix,run){
     const found=parse(text);
     const sc=scorer(found,conf);
     if(sc>bestScore){ bestScore=sc; bestCodes=found; bestText=text; bestWords=ocrWords(data); }
-    /* 早停收紧：只有「带连字符」且**已含字母**才立即收工。
+    /* 早停收紧：只有「带连字符」、形态规范且**已含字母**才立即收工。
        若结果是纯数字码，中文引擎很可能刚吞掉首字母（A→及）——再跑一版（最多2版）
-       找回字母的机会更大，找不到再交给 refineCode 兜底。 */
+       找回字母的机会更大，找不到再交给 refineCode 兜底；若字母出现在数字段中间
+       （如 AZ22-3S-6692），属于可疑识别，继续跑后面的版式做交叉校验，不能直接采用。 */
     if(isGood(found)){
-      if(mode==='send' || hasLetter(found[0].code) || pi>=1) break;
+      var fc=found[0].code||'';
+      if(isCanonicalCode(fc) && (mode==='send' || hasLetter(fc) || pi>=1)) break;
     }
   }
   if(ocrAbort||run!==ocrRun) return null;
