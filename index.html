@@ -653,7 +653,7 @@ textarea::-webkit-resizer{ display:none; }
 
 
 <div class="hdr">
-<span class="ver" title="版本号，用于确认是否已更新">v2.1</span>
+<span class="ver" title="版本号，用于确认是否已更新">v2.2</span>
   <div class="hdr-layout">
     <div class="hdr-apps">
       <button type="button" class="app-btn" onclick="openApp('cainiao')" aria-label="打开菜鸟" title="打开菜鸟 App"><img src="icon-cn.png" alt="菜鸟" draggable="false"></button>
@@ -2197,6 +2197,31 @@ function isCanonicalCode(s){
   return /^[A-Z]?\d+(?:-\d+)+$/.test(String(s==null?'':s).toUpperCase());
 }
 
+/* 手机端 OCR 有时会把同一串取件码里的粗体数字认成形近字母（如把 A22-3-6692
+   认成 AZ22-3S-6692）。带分隔的取件码通常是「一段纯数字」或「开头一位字母 + 数字」。
+   只有出现明显异常——开头连续多字母再接数字，或数字段里又夹字母——才按数字骨架重建：
+   开头保留第一个字母，其余段只留数字，分隔结构不变。正常码不经过这里。 */
+function repairCodeLetters(code){
+  var raw=String(code==null?'':code).toUpperCase();
+  if(raw.indexOf('-')<0)return code;
+  var segs=raw.split('-');
+  if(segs.length<2)return code;
+  var suspicious=false, out=[];
+  for(var i=0;i<segs.length;i++){
+    var seg=segs[i];
+    if(!seg)return code;
+    if(/\d[A-Z]/.test(seg) || /^[A-Z]{2,}\d/.test(seg)) suspicious=true;
+    var d=seg.replace(/[^0-9]/g,'');
+    if(!d)return code;
+    if(i===0 && /^[A-Z]/.test(seg)) d=seg.charAt(0)+d;
+    out.push(d);
+  }
+  if(!suspicious)return code;
+  var fixed=out.join('-');
+  if(!isCanonicalCode(fixed) || digitsOf(fixed)!==digitsOf(raw))return code;
+  return fixed;
+}
+
 /* 细化结果是否可信：只允许把被吞掉的开头一位字母补回来。
    例如 22-3-6692 → A22-3-6692 可信；AZ22-3S-6692 虽然数字一致，但多插了字母，必须拒绝。 */
 function refineAccept(oldCode,newCode){
@@ -2445,6 +2470,9 @@ async function recognizePrepared(pp,mode,prefix,run){
   }
   if(ocrAbort||run!==ocrRun) return null;
   if(bestCodes.length){
+    /* 先清理手机端可能凭空塞进数字段的字母，再做缺失首字母的细化兜底 */
+    var fixedCode=repairCodeLetters(bestCodes[0].code);
+    if(fixedCode!==bestCodes[0].code) bestCodes[0].code=fixedCode;
     const refined=await refineCode(bestCodes[0].code,bestWords,pp.canvas);
     if(ocrAbort||run!==ocrRun) return null;
     if(refined&&refined!==bestCodes[0].code) bestCodes[0].code=refined;
